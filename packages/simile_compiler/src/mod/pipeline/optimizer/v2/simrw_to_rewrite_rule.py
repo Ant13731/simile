@@ -8,7 +8,7 @@ from src.mod.data import ast_, traits, types
 from src.mod.data.helpers.dataclass import dataclass_traverse
 from src.mod.data.simrw import SimrwAST, SimrwRule
 
-from src.mod.pipeline.analysis import TypeAnnotationResolver, make_symbol_table, normalize_ast
+from src.mod.pipeline.analysis import TypeAnnotationResolver, make_symbol_table, normalize_ast, base_symbol_table
 from src.mod.pipeline.analysis.trait_resolver import TraitResolver
 from src.mod.pipeline.parser import parse
 from src.mod.data.simrw.guard_condition import GuardCondition, GUARD_CONDITIONS
@@ -63,15 +63,12 @@ def collect_typed_vars(rewrite_rule_var_str: str) -> dict[str, types.BaseType]:
 
     ast_vars: dict[str, ast_.Type_] = {}
     ast_var_traits: dict[str, traits.Traits | None] = {}
-    trait_only_base_symbol_table = make_symbol_table(
-        ast_.Start(ast_.Statements([]), ""),
-        False,
-    )
+    base_symb_table = base_symbol_table(False)
     for var_ast in var_asts:
         trait_collection = None
         if isinstance(var_ast, ast_.TraitApplication):
             trait_clauses = var_ast.traits
-            trait_collection = TraitResolver.resolve_traits(trait_clauses, trait_only_base_symbol_table)
+            trait_collection = TraitResolver.resolve_traits(trait_clauses, base_symb_table)
             var_ast = var_ast.target
 
         if not isinstance(var_ast, ast_.TypedName):

@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, ClassVar, Any, NoReturn, TypeVar, Mapping
 import inspect
-from functools import wraps
+from functools import wraps, cache
 
 from colorama import just_fix_windows_console
 from termcolor import colored
@@ -219,6 +219,7 @@ class Parser:
     }
 
     @classmethod
+    @cache
     def get_first_set(cls, production_name: str) -> set[TokenType]:
         first_set = set()
         for elem in cls.first_sets[production_name]:

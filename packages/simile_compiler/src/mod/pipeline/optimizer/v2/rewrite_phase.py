@@ -23,19 +23,25 @@ class RewritePhase:
 
     _any_rule_matched_this_turn: bool = False
 
+    def __post_init__(self) -> None:
+        self.__built_rules_cache: list[RewriteRule] = []
+
     def rules(self) -> list[RewriteRule]:
-        rules = []
+        # Cache for rewrite rules: build once, reuse afterward
+        if self.__built_rules_cache:
+            return self.__built_rules_cache
+
         for rule_or_path in self.rules_or_simrw_paths:
             if isinstance(rule_or_path, RewriteRule):
-                rules.append(rule_or_path)
+                self.__built_rules_cache.append(rule_or_path)
                 continue
 
             logger.debug(f"Parsing simrw rules from path {rule_or_path} for phase {self.name}")
             simrw_asts = parse_simrw_file(rule_or_path)
             rewrite_rules = convert_simrw_to_rewrite_rules(simrw_asts)
-            rules.extend(rewrite_rules)
+            self.__built_rules_cache.extend(rewrite_rules)
 
-        return rules
+        return self.__built_rules_cache
 
     def apply_phase(self, ast: ast_.ASTNode, type_synthesizer: TypeSynthesizer) -> ast_.ASTNode:
         # TODO should this func take in SemanticAnalysis?

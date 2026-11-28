@@ -1,4 +1,8 @@
 import pytest
+import cProfile
+import pstats
+
+from functools import wraps
 from pathlib import Path
 from loguru import logger
 
@@ -87,14 +91,37 @@ test_ast_rewrite_rule = SimrwRule(
 test_ast_rewrite_phase = RewritePhase("test_ast_phase", [test_ast_rewrite_rule])
 
 
+def profile(sort_by=("tottime", "calls"), top_n=2000):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            profiler = cProfile.Profile()
+            profiler.enable()
+            try:
+                return func(*args, **kwargs)
+            finally:
+                profiler.disable()
+                stats = pstats.Stats(profiler).sort_stats(*sort_by)
+                stats.print_stats(top_n)
+
+        return wrapper
+
+    return decorator
+
+
 class TestRewritePhase:
     @pytest.mark.parametrize("phase", TESTING_PHASES)
+    # @profile()
     def test_simile_file_passes_rewrite_phase_without_exceptions_standard_library(self, phase: RewritePhase):
         analysis = semantic_analysis(ast_.Start(ast_.Statements([]), ""))
         logger.debug(f"Rewriting file with phase {phase.name}")
         logger.debug(f"Before:\n{ast_to_source(analysis.ast)}")
-        phase_applied_ast = phase.apply_phase(analysis.ast, analysis.type_synthesizer)
+        phase_applied_ast = self.temp(phase, analysis.ast, analysis.type_synthesizer)
         logger.debug(f"After:\n{ast_to_source(phase_applied_ast)}")
+
+    @profile()
+    def temp(self, phase, ast, type_synthesizer):
+        return phase.apply_phase(ast, type_synthesizer)
 
     @pytest.mark.parametrize("input_file", EXAMPLES_FILES)
     @pytest.mark.parametrize("phase", TESTING_PHASES)

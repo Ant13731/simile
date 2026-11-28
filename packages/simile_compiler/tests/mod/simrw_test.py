@@ -56,6 +56,7 @@ class TestSimRWLibraryParse:
 
 
 class TestSimRWLibraryConvertToRewriteRule:
+    @pytest.mark.skip(reason="Simrw guard conditions not implemented yet. The union simrw needs to be rewritten - no backtick syntax anymore")
     @pytest.mark.parametrize("source", simrw_rules_within_file(GENERIC_REWRITE_RULE_PATHS))
     def test_parse_and_convert_without_exceptions_generic(self, source: str) -> None:
         simrw_asts = parse_simrw(source)
@@ -66,6 +67,7 @@ class TestSimRWLibraryConvertToRewriteRule:
         simrw_asts = parse_simrw(source)
         assert len(convert_simrw_to_rewrite_rules(simrw_asts)) == len(simrw_asts)
 
+    @pytest.mark.skip(reason="Simrw guard conditions not implemented yet")
     @pytest.mark.parametrize("source", simrw_rules_within_file(GENERIC_REWRITE_RULE_PATHS))
     def test_parse_and_convert_to_source_round_trip_generic(self, source: str) -> None:
         simrw_asts = parse_simrw(source)

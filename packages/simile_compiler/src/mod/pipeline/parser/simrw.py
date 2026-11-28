@@ -47,11 +47,14 @@ class RewriteTransformer(Transformer):
 
 
 def _strip_expected_prefix_whitespace(s_any: Any) -> str:
-    s = str(s_any)
-    if s.startswith(" " * 8):
-        return s[8:]
-    logger.warning(f"Expected rewrite rule line to start with 8 spaces, but got: {s}")
-    return s
+    # FIXME TODO: SIMRW's PARSER DOES NOT HANDLE MULTILINE OR INDENTED EXPRESSIONS. When it can, this func may be needed
+    return str(s_any)
+    # s = str(s_any)
+    # if s.startswith(" " * 8):
+    #     logger.debug(f"Stripping 8 spaces from line: {s}")
+    #     return s[8:]
+    # logger.warning(f"Expected rewrite rule line to start with 8 spaces, but got: {s}")
+    # return s
 
 
 def parse_simrw(source: str) -> list[SimrwAST]:
@@ -67,6 +70,7 @@ def parse_simrw(source: str) -> list[SimrwAST]:
 
 
 def parse_simrw_file(file_path: str | pathlib.Path) -> list[SimrwAST]:
+    logger.debug(f"Parsing simrw file {file_path}")
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
-        return parse_simrw(content)
+    return parse_simrw(content)

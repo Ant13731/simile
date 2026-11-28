@@ -134,3 +134,14 @@ rule set_membership:
         e: T1
     rewrite:
         e in S ~> exists x in S | e = x
+
+# FIXME TODO: SIMRW's PARSER DOES NOT HANDLE MULTILINE OR INDENTED EXPRESSIONS
+# rule test_lark:
+#     vars:
+#         S: set[T1]
+#         e: T1
+#     rewrite:
+#         e in S
+#         ~>
+#         for i in S:
+#             e
