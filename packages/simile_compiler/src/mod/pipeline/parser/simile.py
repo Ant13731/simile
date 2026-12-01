@@ -214,8 +214,16 @@ class Parser:
         "control_flow_stmt": {TokenType.RETURN, TokenType.BREAK, TokenType.CONTINUE, TokenType.SKIP},
         "import_stmt": {TokenType.IMPORT, TokenType.FROM},
         "import_list": {TokenType.MULT, "flat_tuple_identifier"},
-        "flat_tuple_identifier": {TokenType.IDENTIFIER, TokenType.L_PAREN},
-        "ident_list_item_non_maplet": {TokenType.IDENTIFIER, TokenType.L_PAREN},
+        "flat_tuple_identifier": {
+            TokenType.IDENTIFIER,
+            TokenType.L_PAREN,
+            *TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS,
+        },
+        "ident_list_item_non_maplet": {
+            TokenType.IDENTIFIER,
+            TokenType.L_PAREN,
+            *TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS,
+        },
     }
 
     @classmethod
@@ -1179,14 +1187,14 @@ class Parser:
             set_whitespace_back_to = self.ignore_whitespace(True)
 
         t = self.peek()
-        if t.type_ not in {TokenType.IDENTIFIER, *TOKENS_THAT_CAN_ACT_AS_TYPE_IDENTIFIERS}:
+        if t.type_ not in {TokenType.IDENTIFIER, *TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS}:
             self.error(f"Expected identifier in tuple identifier")
         self.advance()
         items = [ast_.Identifier(t.value)]
 
         while self.match(TokenType.COMMA):
             t = self.peek()
-            if t.type_ not in {TokenType.IDENTIFIER, *TOKENS_THAT_CAN_ACT_AS_TYPE_IDENTIFIERS}:
+            if t.type_ not in {TokenType.IDENTIFIER, *TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS}:
                 self.error(f"Expected identifier in tuple identifier (parsed up to {items})")
             self.advance()
             items.append(ast_.Identifier(t.value))

@@ -5,12 +5,30 @@ T1: type := generic
 T2: type := generic
 T: type := generic
 
-procedure min(S: set[N]) -> N:
-    return min x in S | x
+# General
+procedure choice(S: set[T]) -> T:
+    c: T :: S
+    return c
 
-procedure max(S: set[N]) -> N:
-    return max x in S | x
+procedure card(S: set[T]) -> int:
+    return sum x in S | 1
 
+procedure choice_with_default(S: set[T], default: T) -> T:
+    if card(S) = 0:
+        return default
+    return choice(S)
+
+procedure powerset_aux(S: set[T], current_powerset: set[set[T]]) -> set[set[T]]:
+    if card(S) = 0:
+        return {current_powerset}
+    x: T :: S
+    next_powerset: set[set[T]] := current_powerset \/ {s in current_powerset | s \/ {x}}
+    return powerset_aux(S \ {x}, next_powerset)
+
+procedure powerset(S: set[T]) -> set[set[T]]:
+    return powerset_aux(S, {})
+
+# Mapping
 procedure map_min(f: procedure[(T1,), N], S: set[T1]) -> T1:
     mapped_S: relation[T1, N] := {x in S | x |-> f(x)}
         trait many_to_one
@@ -28,40 +46,41 @@ procedure map_max(f: procedure[(T1,), N], S: set[T1]) -> T1:
 procedure map(f: procedure[(T1,), T2], S: set[T1]) -> set[T2]:
     return {x in S | f(x)}
 
+# Quantifications
+## General
 procedure fold(identity_of_f: T1, f: procedure[(T1, T1), T2], S: set[T1]) -> T2:
     return fold acc: T1 := identity_of_f : x in S | f(acc, x)
 
+procedure union(S: set[set[T]]) -> set[T]:
+    return union x in S | x
+
+procedure intersection(S: set[set[T]]) -> set[T]:
+    return intersection x in S | x
+
+## Bool
+procedure exists(S: set[bool]) -> bool:
+    return exists x in S | x
+
+procedure forall(S: set[bool]) -> bool:
+    return forall x in S | x
+
+## Orderable
+procedure min(S: set[N]) -> N:
+    return min x in S | x
+
+procedure max(S: set[N]) -> N:
+    return max x in S | x
+
+## Numeric
 # TODO fix generics to allow for this to be defined once
 procedure sum(S: set[int]) -> int:
+    return sum x in S | x
+
+procedure sum_f(S: set[float]) -> float:
     return sum x in S | x
 
 procedure product(S: set[int]) -> int:
     return product x in S | x
 
-procedure sum_f(S: set[float]) -> float:
-    return sum x in S | x
-
 procedure product_f(S: set[float]) -> float:
     return product x in S | x
-
-procedure card(S: set[T]) -> int:
-    return sum x in S | 1
-
-procedure choice(S: set[T]) -> T:
-    c: T :: S
-    return c
-
-procedure choice_with_default(S: set[T], default: T) -> T:
-    if card(S) = 0:
-        return default
-    return choice(S)
-
-procedure powerset_aux(S: set[T], current_powerset: set[set[T]]) -> set[set[T]]:
-    if card(S) = 0:
-        return {current_powerset}
-    x: T :: S
-    next_powerset: set[set[T]] := current_powerset \/ {s in current_powerset | s \/ {x}}
-    return powerset_aux(S \ {x}, next_powerset)
-
-procedure powerset(S: set[T]) -> set[set[T]]:
-    return powerset_aux(S, {})
