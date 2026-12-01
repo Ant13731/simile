@@ -1,0 +1,46 @@
+\section{High-Level Design}
+
+\subsection{Overview}
+This document serves as a living specification and design record of the very-high-level programming language Simile. Simile is founded on the union between formal specification languages and efficiency-focused programming languages, with the belief that a language can be both highly performant and highly abstract. We focus on providing a python-like/specification-language-like programming experience with a compiler strong enough to compete with hand-optimized C code. Where possible, we aim to formalize Simile's compilation process to ensure that aggressively optimized programs remain correct by construction.
+
+% TODO dont talk about event b so much here - prime real estate to introduce Simile
+Simile takes its syntactic and semantic roots in that of Event-B, a set-theory-first language used to formalize safety-oriented software specifications. Event-B notation often leans on set comprehensions (of the form $\Set{x \in S}{E}$) and set operations (like $S \cup T$), with progressive specification refinement at the core of the development process. Like object-oriented programs, Event-B programs tend to operate at multiple refinement levels simultaneously, especially when proving program correctness. Each atomic action must be proved correct, then proofs may be composed to prove larger programs, and so on. With Event-B as inspiration, Simile's syntax and semantics is intended to be proof-friendly in the same way, by following discrete mathematics notation.
+
+At the same time, Simile attempts to use the semantic information available at high-level programs to aggressively optimize the executable value. For example, $X \cap T = T$ may require evaluation of $X \cap T$ in a normal programming language, but Simile attempts to match known theorems against expressions to determine that $X \cap T = T$ is only true when $X \supseteq T$. By avoiding the difficult reasoning paths of traditional imperative languages (involving side effects or mutable objects) to perform an action, set theory semantics affords an entire class of optimizations not available to other programming languages.
+
+By building from 50 years of programming language and formal methods literature, we hope to create a language that will spark further interest in simple-to-use, efficient-to-run languages. Following sections include the high-level design of Simile, formalized subsystems, and an implementation reference.
+
+\subsection{Scope}
+In scope:
+\begin{itemize}
+    \item We follow set theory semantics most of the time, diverging only for a particularly useful expression or programming objective.
+    \item Programs should remain as abstract as possible, but users may provide helpful information to the compiler to unlock more aggressive optimizations.
+    \item Notation follows that of Event-B (mostly), including a rich set of set and relational operators.
+\end{itemize}
+%%
+Out of scope:
+\begin{itemize}
+    \item We cannot hope to become the objectively best language in all use cases. Each language has their strength, and Simile aims to be well-rounded; ergonomic enough to pick up, and fast enough to be more usable than other specification language runtimes.
+    \item We do not follow conventional imperative language semantics that would otherwise clash with set theory optimizations.
+\end{itemize}
+
+\input{high\_level\_design/background.tex}
+
+\subsection{Requirements}
+The below requirements outline the driving features of Simile:
+\begin{description}
+  \item [R1] Syntax is that of a very high level language, inspired by formal languages but practical for imperative programming.
+  \item [R2] Set theory semantics remain consistent through any optimization. The semantic contract is defined by formalized behaviours, and the compiler must uphold these contracts.
+  \item [R3] Programmers think in abstract types; the compiler has the responsibility of concretization. Type system behaviours are formalized and explicit.
+  \item [R4] Programmers must be able to communicate with the compiler when needed (to direct optimizations), but they should never be forced to do so.
+  \item [R5] Optimizations are described through a term rewriting system, though we do not necessarily prove these formalizations. We lean on existing optimizers when appropriate (ex. LLVM as the last stage of compilation)
+  \item [R6] Output should be efficient in memory and runtime, competitive with optimized high-level languages like Java or CPython. The overall goal is to be competitive with low level languages like C and Rust.
+\end{description}
+% - Simile focuses on providing high level optimizations by joining formal semantics with imperative syntax.
+
+
+\input{high\_level\_design/key\_ideas.tex}
+\input{high\_level\_design/pipeline\_architecture.tex}
+
+
+% \subsection{Language Examples} % TODO move to HLD/motivation

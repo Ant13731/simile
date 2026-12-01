@@ -1,8 +1,8 @@
 \documentclass{article}
 
-\input{preamble/packages.tex}
-\input{preamble/settings.tex}
-\input{preamble/commands.tex}
+\input{\_preamble/packages.tex}
+\input{\_preamble/settings.tex}
+\input{\_preamble/commands.tex}
 
 \title{Complete Specification and Design for Simile}
 \author{Anthony Hunt}
@@ -12,47 +12,10 @@
 \tableofcontents
 \newpage
 
-\section{High-Level Design}
+\input{high\_level\_design/\_index.tex}
+\input{specification\_of\_simile/\_index.tex}
+\input{specification\_of\_simrw/\_index.tex}
 
-\input{high\_level\_design/overview\_bkg\_req.tex}
-\input{high\_level\_design/semantics\_experiments.tex}
-\input{high\_level\_design/architecture.tex}
-
-\section{Specification}
-This section contains the complete specification and low-level design of Simile, inspired by Event-B and Python.
-
-\input{specification/lexicon.tex}
-\input{specification/syntax.tex}
-\input{specification/type\_system.tex}
-\input{specification/trait\_system.tex}
-\input{specification/operation\_semantics.tex}
-
-% \subsection{Language Examples} % TODO move to HLD/motivation
-% \section{Features and Behaviours} % TODO move to HLD? This category is too broad
-
-\section{(Abstract) Data Types}
-
-\input{data\_types/stub.tex}
-
-\section{User-Facing Specification}
-
-\input{user\_specification/stub.tex}
-
-% TODO this should go in the specification. Split the abstract rewrites from the concrete ones with a concrete data type lowering section
-\section{AST Lowering and Optimization Rules}
-
-\input{optimizer/stub.tex}
-
-% \section{Implementation Representation}
-% Different implementations of each data type will have varying strengths and weaknesses, not only in theoretical asymptotic time and space, but in concrete real-world tests. Cache usage and additional information through object metadata may prove influential on smaller tests. Since this document is only concerned with the theoretical compiler specification, we analyze the theoretical time and space complexity, then pair gathered examples with a test plan for hardware considerations.
-
-% A first approach to tackling these type representations would likely constitute a linked list. The space requirements for enumeration are straightforward, with extra allocations for link pointers. Insertions for unordered collections or append/concat operations are $O(1)$, but $O(n)$ for indexed insertion and union with one element. Lookups for all collections are $O(n)$, but this running time is undesirable for the often-used \texttt{in} operator for set-generated code. Since linked lists naturally enforce element order, this structure may be suitable for fast-changing sequences. Although, a limited-size sequence may be better suited for a contiguous array for $O(1)$ indexing. \textit{TODO: For sequences, we should also see if trees/heaps or bloom filters could provide efficient membership checking. Bloom filters are probabilistic but can determine $\neq$ operations.}
-
-% On the other hand, hashmaps with $O(1)$ membership and element lookups are useful for all unordered collections. Relations may need bidirectional hashmaps that can efficiently handle many-to-many relations.
-
-% Compressed bitmaps may be used for sets, but require a lot of space for sparse elements.
-
-% Bags may be implemented either as a (linked) list, a set of tuples where the number of element occurrences is stored in the second tuple component, or a relation where the number of occurrences is the codomain.
 \printbibliography
 
 \end{document}

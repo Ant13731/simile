@@ -1,5 +1,10 @@
 
-\subsection{Semantics}
+\subsection{Key Ideas}
+\subsubsection{Syntax}
+% What is the design/key ideas of the syntax of simile
+% - encourage programs closer to the specification/formal notation
+% - very high level language
+\subsubsection{Semantics}
 % Review the semantic design of simile - how does semantic analysis work? How is it structured? alternatives considered?
 
 % Semantic decisions:
@@ -10,6 +15,7 @@
 % - optimization approach
 
 
+% TODO revise this old stuff
 A basic strategy to optimize set and relational expressions is:
 \begin{enumerate}
   \item Normalize the expression as a set comprehensions
@@ -22,7 +28,28 @@ The TRS for this language primarily involves lowering collection data type expre
   \item By definition of generators in quantification notation, operations in $G$ must be statements of the form $x \in S$, where $x$ is used in the ``element'' portion of the set construction. Statements like $x \notin T$ or checking a property $p(x)$ must act like conditions since they do not produce any iterable elements.
   \item Any boolean expression for conditions may be rewritten as a combination of $\lnot, \lor$, and $\land$ expressions. Therefore, by converting all set notation down into boolean notation and then generating code based on set constructor booleans, we can accommodate any form of predicate function.
 \end{itemize}
-\subsection{Experiments}
+
+\subsubsection{Optimization}
+% High level ideas of the optimization, how its broken up, etc.
+
+\subsubsection{Experiments}
+% Experiments and examples we will run
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% TODO archive
 
 % TODO make a diagram for the internal structure of each component (ex. parser has a scanner and recursive-descent parser, static analysis has: symbol table + type synthesis + traits synthesis, optimizer has desugaring + simrw + library. Lets plan this out a bit more
 % Then we can create a tree diagram for our data structures - see drawio/convo for tikz format.

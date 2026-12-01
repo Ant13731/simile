@@ -2,18 +2,18 @@
 \subsection{Lexicon}
 Since Simile makes extensive use of Event-B-like set notation and otherwise non-ASCII characters, this section contains a list of such characters, translations to ASCII symbols where suitable, and other useful lexing information.
 
-\subsubsection{Whitespace}
+\paragraph{Whitespace}
 Similar to Python, indentation and newline tokens are significant in Simile. In particular, nested code blocks, as in if-statements, for-loops, and procedure definitions, require the use of indentations to signify the beginning and end. Indentation/newlines may also be used within collection-type comprehensions or enumerations, similar to the style seen in JSON. Comments are single-lined and start with a pound symbol (\#). Indentation is ignored within bracketed expressions\footnote{Except for within the `iter' block. This is a special case handled post-lexing: ignore indentation when parenthesis/bracket/brace level $>1$ and we are not within the block portion of `iter'... VBAR NEWLINE INDENT `block' DEDENT.}.
 
-\subsubsection{Identifiers}
+\paragraph{Identifiers}
 Identifiers in Simile follow the standard regular expression, using only ASCII letters, underscores, and numbers: $[a-zA-Z\_][a-zA-Z\_0-9]*$.
 
-\subsubsection{Primitives}
+\paragraph{Primitives}
 Integers and floating point numbers follow a similar style to modern programming languages. The dash character ($-$) may be used in either subtraction or as a unary negation. Superscript numbers may be used for constant exponentiation. Booleans (true/false) follow Python style, with capitalized first letters. Strings are delimited with double-quotes (") and may be multilined.
 
 % TODO: escaped characters in strings?
 
-\subsubsection{Operators}
+\subsubsection{Tokens}
 ASCII tokens will be provided as an alternative to unicode format where suitable. The following are symbols used for expressions:
 \begin{center}
 \begin{longtable}{c c l}
@@ -121,7 +121,7 @@ The following are symbols used for programming constructs:
 \end{longtable}
 \end{center}
 
-\subsubsection{Reserved Keywords}
+\subsubsection{Keywords}
 The following list of symbols and identifiers are reserved for programming constructs (in addition to the above expression symbols):
 
 \begin{center}
@@ -134,6 +134,7 @@ import & skip & trait & type
 \end{center}
 
 And for built-in types:
+% Should this be a section in the types?
 \begin{center}
 \begin{tabular}{c c c c c c}
 int &
@@ -153,7 +154,7 @@ tuple &
 \end{center}
 
 And built-in procedures:
-
+% TODO pull this list from elsewhere in the spec automatically?
 \begin{center}
 \begin{tabular}{c c c c c c}
 map\_min &

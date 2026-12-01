@@ -1,9 +1,10 @@
-% TODO move this to the Specification section?
+
+\subsection{Optimization Rules}
 
 Below is a list of rewrite rules for key abstract data types, syntactic sugar, and some builtin functions. Phases are intended to be executed in order; the post-condition of one phase serves as the pre-condition for the next. Standard functions (like map, flatten, length, etc.) are written as a library in Simile rather than baked-in optimizations.
 
 
-\subsection{Syntactic Sugar for Bags}
+\subsubsection{Syntactic Sugar for Bags}
 \begin{align}
   \tag{Bag Image}
   R[B]
@@ -24,7 +25,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
   S - T &\leadsto \Bag{x \in dom(S)}{n = S(x) - (T \cup \Bag{x \mapsto 0})(x) \land n > 0}{x \mapsto n}
 \end{align}
 
-\subsection{Syntactic Sugar for Sequences}
+\subsubsection{Syntactic Sugar for Sequences}
 \begin{align}
     \tag{Concatenation}
     L \concat M
@@ -32,7 +33,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
     L \cup \Set{x \mapsto y \in M }{x + max(dom(L)) \mapsto y}
 \end{align}
 
-\subsection{Syntactic Sugar for Relations}
+\subsubsection{Syntactic Sugar for Relations}
 \noindent\begin{minipage}{\linewidth}
 \begin{align}
   \tag{Functional Override}
@@ -57,7 +58,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
 \end{align}
 \end{minipage}
 
-\subsection{Comprehension Construction}
+\subsubsection{Comprehension Construction}
 
 \paragraph{Intuition} All set-like variables and literals are decomposed into set comprehensions.
 
@@ -124,7 +125,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
 \end{align}
 \end{minipage}
 
-\subsection{Disjunctive Normal Form}
+\subsubsection{Disjunctive Normal Form}
 
 \paragraph{Intuition} All quantifier predicates are expanded to DNF (i.e. $\land$-operations nested within top-level $\lor$-operations).
 
@@ -172,7 +173,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
 \end{align}
 \end{minipage}
 
-\subsection{Or-wrapping}
+\subsubsection{Or-wrapping}
 \paragraph{Intuition} Restructuring quantifier predicates with top-level ORs for later rules.
 
 \paragraph{Post-condition}
@@ -190,7 +191,7 @@ Below is a list of rewrite rules for key abstract data types, syntactic sugar, a
 \end{align}
 \end{minipage}
 
-\subsection{Generator Selection}
+\subsubsection{Generator Selection}
 \paragraph{Intuition} All nested ANDs are placed in a tree structure to better suit loop lowering.
 
 \paragraph{Post-condition}
@@ -230,7 +231,7 @@ Conditions to consider:
 
 
 
-\subsection{GSP to Loop}
+\subsubsection{GSP to Loop}
 
 \paragraph{Intuition} Start lowering expressions into imperative-like loops.
 
@@ -443,7 +444,7 @@ Conditions to consider:
 % \end{align}
 % \end{minipage}
 
-\subsection{Relational Subtyping Loop Simplification}
+\subsubsection{Relational Subtyping Loop Simplification}
 
 \paragraph{Intuition} Simplify unnecessary iteration structures into direct accesses.
 
@@ -554,7 +555,7 @@ No change from previous, but the number of loop structures should not increase.
 \end{align}
 \end{minipage}
 
-\subsection{Loop Code Generation}
+\subsubsection{Loop Code Generation}
 
 \paragraph{Intuition} Eliminate all intermediate loop structures.
 
@@ -603,7 +604,7 @@ No change from previous, but the number of loop structures should not increase.
 
 
 
-\subsection{Replace and Simplify}
+\subsubsection{Replace and Simplify}
 
 \paragraph{Intuition} Eliminate all undefined variables (with implicit $\exists$ quantifiers).
 
