@@ -1,1 +1,44 @@
 \section{Specification of SimRW}
+SimRW is a small wrapper around Simile that allows for rewrite optimizations to be defined in a mostly-Simile syntax. For an example, consider the rewrite rule $x + x \leadsto 2 * x$. In Simile, this operation is not well suited for anything other than integers, so we want to specify that $x: int$. Then, we have:
+\begin{lstlisting}
+rule double:
+  vars_in:
+    x: int
+  rewrite:
+    x + x
+    ~>
+    2 * x
+\end{lstlisting}
+
+And for a more type-involved example, consider a constant summation:
+\begin{lstlisting}
+rule constant_sum:
+  vars_in:
+    c: int
+    s: set[int]
+  rewrite:
+    sum x in s | c
+    ~>
+    card(S) * c
+  when:
+    does_not_occur_in(x, c)
+\end{lstlisting}
+
+SimRW can also be used for type lowering. For example, lets say the concretization process left us with two variables $x: int4, y: int16$, and we come across the expression $x+y$. A simple way to ensure compatibility between concrete types is to widen the narrower type before concretizing the actual data structure. For example:
+\begin{lstlisting}
+rule widen_int4:
+  vars_in:
+    x: int4
+    y: int16
+  vars_out:
+    x: int16
+    y: int16
+  rewrite:
+    x + y
+\end{lstlisting}
+
+The Simile specification contains a list of these rewrite rules in SimRW format.
+
+\input{specification\_of\_simrw/lexicon.tex}
+\input{specification\_of\_simrw/syntax.tex}
+\input{specification\_of\_simrw/semantics.tex}

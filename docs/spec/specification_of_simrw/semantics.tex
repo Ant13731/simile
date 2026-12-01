@@ -1,0 +1,13 @@
+\subsection{Semantics}
+
+SimRW rules are built from 4 categories:
+\begin{description}
+    \item[Vars In] A list of variables that can be matched and substituted in the left side of the Rewrite rule. Types and traits are implicit guard conditions that only allow structures of the variable's type to match. Subtypes of a specified type will match.
+    \item[Vars Out] When a matched variable is expected to change type, as in the above \texttt{widen\_int4} example, matched symbols will have their type rewritten to this output type in the symbol table. Traits are not preserved but may be added.
+    \item[Rewrite] The left side of the rule is the matching side. An application of the rule is successful when the variables within the left side structurally match against the input AST. If the right side of the rule exists, the AST is then replaced with the right side structure and variables are substituted according to their matching. Type checking is not enabled for these structures since they are intended to be library internals (and types may not match precisely - see \texttt{widen\_int4} example as a case of incompatible types being rewritten to become a well-defined expression).
+    \item[Guard Conditions] Additional conditions the AST must satisfy in order to apply the rule, limited to statically analyzed data. Generally, custom guards will be defined as Python code within the compiler. This section is an interface to that custom code for more particular rewrite rules.
+\end{description}
+
+\subsubsection{Guard Conditions}
+Below is a collection of guard conditions used in Simile's optimization rules (TODO).
+% TODO

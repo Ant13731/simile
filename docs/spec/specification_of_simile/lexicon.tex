@@ -20,15 +20,15 @@ ASCII tokens will be provided as an alternative to unicode format where suitable
     \textbf{Token} & \textbf{ASCII Token} & \textbf{Name} \\
     \endhead
     \lexentry{\cdot}{.:}{Center Dot (Quantifier Separator) \footnote{Anywhere $\cdot$ is valid, $.$ is valid, except the parser may attempt to treat $.$ as a record field access instead of a quantifier separator (like $a.b$), so we prefer the use of $\cdot$ instead. NOTE: We plan to remove this in favour of $.:$}} % TODO remove
-    \lexentry{.}{}{Dot}
-    \lexentry{,}{}{Comma}
+    \lexentry{}{.}{Dot}
+    \lexentry{}{,}{Comma}
     % \lexentry{`}{}{Backtick}
-    \lexentry{:}{}{Colon}
-    \lexentry{;}{}{Semicolon}
-    \lexentry{|}{}{Vertical Bar}
+    \lexentry{}{:}{Colon}
+    \lexentry{}{;}{Semicolon}
+    \lexentry{}{|}{Vertical Bar}
     \lexentry{\lambda}{lambda}{Lambda}
-    \lexentry{(}{}{Left Parenthesis}
-    \lexentry{)}{}{Right Parenthesis}
+    \lexentry{}{(}{Left Parenthesis}
+    \lexentry{}{)}{Right Parenthesis}
     \lexentry{\langle}{<{}<}{Left Bracket}
     \lexentry{}{[}{Left Bracket (Alternative)}
     \lexentry{\rangle}{>{}>}{Right Bracket}
@@ -55,9 +55,9 @@ ASCII tokens will be provided as an alternative to unicode format where suitable
     \lexentry{}{div}{Integer Division}
     \lexentry{}{mod}{Modulo}
     \lexentry{}{\^}{Exponent}
-    \lexentry{<}{}{Less Than}
+    \lexentry{}{<}{Less Than}
     \lexentry{\leq}{<=}{Less Than or Equal}
-    \lexentry{>}{}{Greater Than}
+    \lexentry{}{>}{Greater Than}
     \lexentry{\geq}{>=}{Greater Than or Equal}
     \lexentry{\in}{in}{In (Membership)}
     \lexentry{\not\in}{not in}{Not In (Membership)}
