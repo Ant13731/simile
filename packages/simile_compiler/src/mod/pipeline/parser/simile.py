@@ -115,7 +115,7 @@ class Parser:
 
     # Idea 2: store a mapping of production names -> first sets. first sets may include references to other productions
     # (ie. using strings instead of TokenTypes)
-    first_sets: ClassVar[dict[str, set[str | TokenType]]] = {
+    first_sets: ClassVar[Mapping[str, set[str | TokenType]]] = {
         "start": {TokenType.EOF, "statements"},
         "statements": {"simple_statements", "compound_stmt"},
         "simple_statements": {"simple_stmt"},
@@ -348,10 +348,9 @@ class Parser:
         return ast_.Start(statements, self.original_text)
 
     @store_derivation
-    def statements(self) -> ast_.Statements:
+    def statements(self, synchronize_on_error: bool = True) -> ast_.Statements:
         statements = []
-        statements_first_set = self.get_first_set("statements")
-        while self.peek().type_ in statements_first_set:
+        while self.peek().type_ in self.get_first_set("statements"):
             try:
                 if self.match(TokenType.COMMENT):
                     continue
@@ -363,8 +362,11 @@ class Parser:
                     statements.append(self.compound_stmt())
                 else:
                     self.error("Unexpected statement starter")
-            except ParseException:
-                self.synchronize()
+            except ParseException as e:
+                if synchronize_on_error:
+                    self.synchronize()
+                else:
+                    raise e
 
         return ast_.Statements(statements)
 

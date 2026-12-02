@@ -1,5 +1,5 @@
 rule functional_image:
-    vars:
+    vars_in:
         # Note: may fail if R is not total
         R: relation[T1, T2]
         x: T1
@@ -7,14 +7,14 @@ rule functional_image:
         R(x) ~> choice(R[x])
 
 rule image:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         S: set[T1]
     rewrite:
         R[S] ~> {x |-> y in R .: x in S | y}
 
 rule product:
-    vars:
+    vars_in:
         x: T1
         y: T2
         S: set[T1]
@@ -25,7 +25,7 @@ rule product:
         x in S and y in T
 
 rule product_generator:
-    vars:
+    vars_in:
         x: T1
         y: T2
         S: set[T1]
@@ -40,7 +40,7 @@ rule product_generator:
         loop_over_field_and_flatten_output("generators")
 
 rule inverse:
-    vars:
+    vars_in:
         x: T1
         y: T2
         R: relation[T2, T1]
@@ -50,7 +50,7 @@ rule inverse:
         y |-> x in R
 
 rule inverse_generator:
-    vars:
+    vars_in:
         x: T1
         y: T2
         R: relation[T2, T1]
@@ -64,7 +64,7 @@ rule inverse_generator:
         loop_over_field_and_flatten_output("generators")
 
 rule composition:
-    vars:
+    vars_in:
         x: T1
         y: T3
         z1: T2
@@ -77,7 +77,7 @@ rule composition:
         x |-> z1 in Q and z2 |-> y in R and z1 = z2
 
 rule composition_generator:
-    vars:
+    vars_in:
         x: T1
         y: T3
         z1: T2
@@ -95,28 +95,28 @@ rule composition_generator:
         loop_over_field_and_flatten_output("generators")
 
 rule union:
-    vars:
+    vars_in:
         S: set[T1]
         T: set[T1]
     rewrite:
         S \/ T ~> {(x in S | x) ` (x in T .: x not in S | x)}
 
 rule intersection:
-    vars:
+    vars_in:
         S: set[T1]
         T: set[T1]
     rewrite:
         S /\ T ~> {x in S .: x in T | x}
 
 rule difference:
-    vars:
+    vars_in:
         S: set[T1]
         T: set[T1]
     rewrite:
         S \ T ~> {x in S .: x not in T | x}
 
 rule membership_collapse:
-    vars:
+    vars_in:
         x: T1
         E: T1
         G: list[Generator]
@@ -129,7 +129,7 @@ rule membership_collapse:
         enum_in_list(op, ["UNION_ALL", "INTERSECTION_ALL", "SET", "RELATION", "SEQUENCE", "BAG"])
 
 rule set_membership:
-    vars:
+    vars_in:
         S: set[T1]
         e: T1
     rewrite:
@@ -137,7 +137,7 @@ rule set_membership:
 
 # FIXME TODO: SIMRW's PARSER DOES NOT HANDLE MULTILINE OR INDENTED EXPRESSIONS
 # rule test_lark:
-#     vars:
+#     vars_in:
 #         S: set[T1]
 #         e: T1
 #     rewrite:

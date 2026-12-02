@@ -1,5 +1,5 @@
 rule concatenation:
-    vars:
+    vars_in:
         L: seq[T1]
         M: seq[T1]
     rewrite:
@@ -8,14 +8,14 @@ rule concatenation:
         L \/ {x |-> y in M | x + max(dom(L)) |-> y}
 
 # rule slice_from_bottom:
-#     vars:
+#     vars_in:
 #         X: seq[T1]
 #         i: int
 #     rewrite:
 #         X[i:] ~> 0..i <<| X
 #
 # rule slice_from_top:
-#     vars:
+#     vars_in:
 #         X: seq[T1]
 #         i: int
 #     rewrite:

@@ -1,5 +1,5 @@
 rule choice_assignment_with_type:
-    vars:
+    vars_in:
         t: T1
         v: set[T1]
     rewrite:
@@ -8,7 +8,7 @@ rule choice_assignment_with_type:
         t: T1 := choice(v)
 
 rule choice_assignment:
-    vars:
+    vars_in:
         t: T1
         v: set[T1]
     rewrite:

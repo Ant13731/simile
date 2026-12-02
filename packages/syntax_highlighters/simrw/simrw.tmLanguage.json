@@ -35,7 +35,10 @@
             "end": "^(?=rule\\s)",
             "patterns": [
                 {
-                    "include": "#vars"
+                    "include": "#vars_in"
+                },
+                {
+                    "include": "#vars_out"
                 },
                 {
                     "include": "#rewrite"
@@ -45,8 +48,22 @@
                 }
             ]
         },
-        "vars": {
-            "begin": "^\\s*vars:",
+        "vars_in": {
+            "begin": "^\\s*vars_in:",
+            "beginCaptures": {
+                "0": {
+                    "name": "keyword.control.simrw"
+                }
+            },
+            "end": "^(?=\\s*(rewrite|when):)",
+            "patterns": [
+                {
+                    "include": "source.sim"
+                }
+            ]
+        },
+        "vars_out": {
+            "begin": "^\\s*vars_out:",
             "beginCaptures": {
                 "0": {
                     "name": "keyword.control.simrw"

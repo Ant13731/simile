@@ -52,7 +52,7 @@ from src.mod.pipeline.analysis.type_annotation_resolver import TypeAnnotationRes
 from src.mod.pipeline.analysis.type_synthesizer import TypeSynthesizer
 
 
-def make_symbol_table(ast: ast_.ASTNode, no_standard_library: bool) -> SymbolTable:
+def make_symbol_table(ast: ast_.ASTNode, with_standard_library: bool) -> SymbolTable:
     """Populates the symbol table with all identifiers in the AST.
     SIDE EFFECT: Transforms Identifiers within the ast into symbol-table assigned Symbols
     """
@@ -60,7 +60,7 @@ def make_symbol_table(ast: ast_.ASTNode, no_standard_library: bool) -> SymbolTab
     if not isinstance(ast, ast_.Start):
         raise SymbolTableError("Cannot populate symbol table because AST is not a Start node")
 
-    symbol_table = base_symbol_table(no_standard_library)
+    symbol_table = base_symbol_table(with_standard_library)
     symbol_table_populator = PopulateSymbolTable(symbol_table)
     try:
         symbol_table_populator.populate(ast)
@@ -68,19 +68,6 @@ def make_symbol_table(ast: ast_.ASTNode, no_standard_library: bool) -> SymbolTab
         logger.debug(symbol_table.debug())
         raise e
 
-    # # Add in the standard library
-    # if isinstance(ast.body, ast_.Statements) and not no_standard_library:
-    #     file_path = (STANDARD_LIBRARY_FOLDER / "standard_library.sim").resolve()
-    #     standard_library_import = ast_.Import(file_path, [], ast_.ImportOperator.ALL_NAMES)
-    #     ast.body.items.insert(0, standard_library_import)
-
-    # symbol_table = SymbolTable()
-    # symbol_table_populator = PopulateSymbolTable(symbol_table)
-    # try:
-    #     symbol_table_populator.populate_base()
-    #     symbol_table_populator.populate(ast)
-    # finally:
-    #     logger.debug(symbol_table.debug())
     return symbol_table
 
 
@@ -88,12 +75,12 @@ __base_symbol_table_stdlib: None | SymbolTable = None
 __base_symbol_table_no_stdlib: None | SymbolTable = None
 
 
-def base_symbol_table(no_standard_library: bool) -> SymbolTable:
+def base_symbol_table(with_standard_library: bool) -> SymbolTable:
     """returns a copy of a base symb table"""
     global __base_symbol_table_stdlib
     global __base_symbol_table_no_stdlib
 
-    if no_standard_library:
+    if not with_standard_library:
         if __base_symbol_table_no_stdlib:
             return deepcopy(__base_symbol_table_no_stdlib)
         __base_symbol_table_no_stdlib = SymbolTable()
@@ -328,7 +315,7 @@ class PopulateSymbolTable:
         _name_symbol = self.populate(ast.name)
 
         with self.scope(ScopeContext.PROCEDURE) as scp:
-            _params, _param_types = self.populate_procedure_parameters(ast.params)
+            _params, _param_types = self._populate_procedure_parameters(ast.params)
             # add param types by reference to the procedure def type
             for _param_type in _param_types:
                 param_types.append(_param_type)
@@ -338,7 +325,7 @@ class PopulateSymbolTable:
         assert isinstance(_name_symbol, ast_.Symbol)
         return ast_.ProcedureDefSymbol(_name_symbol, _params, _body), False
 
-    def populate_procedure_parameters(self, params: list[ast_.TypedName]) -> tuple[list[ast_.Symbol], list[BaseType]]:
+    def _populate_procedure_parameters(self, params: list[ast_.TypedName]) -> tuple[list[ast_.Symbol], list[BaseType]]:
         _params: list[ast_.Symbol] = []
         _param_types: list[BaseType] = []
         for param in params:
@@ -388,7 +375,7 @@ class PopulateSymbolTable:
     @_populate_aux.register
     def _(self, ast: ast_.LambdaDefIdentifier) -> tuple[ast_.ASTNode | None, bool]:
         with self.scope(ScopeContext.LAMBDA) as scp:
-            _params, _ = self.populate_procedure_parameters(ast.params)
+            _params, _ = self._populate_procedure_parameters(ast.params)
             _predicate = self.populate(ast.predicate)
             _expression = self.populate(ast.expression)
 

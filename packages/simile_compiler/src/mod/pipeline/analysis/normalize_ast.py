@@ -3,7 +3,7 @@ from loguru import logger
 from src.mod.data import ast_
 from src.mod.data.types.error import SimileTypeError
 
-from src.mod.pipeline.scanner import OPERATOR_TOKEN_TABLE, KEYWORD_TABLE
+from src.mod.pipeline.scanner import SIMILE_OPERATOR_TABLE, SIMILE_KEYWORD_TABLE
 
 
 def normalize_ast(node: ast_.ASTNode) -> ast_.ASTNode:
@@ -285,7 +285,7 @@ def _promote_enumeration(node: ast_.Enumeration) -> ast_.ASTNode:
     return node
 
 
-UNICODE_TOKEN_TO_KEYWORD = {a: c for a, b in OPERATOR_TOKEN_TABLE.items() for c, b_ in KEYWORD_TABLE.items() if b == b_}
+UNICODE_TOKEN_TO_KEYWORD = {a: c for a, b in SIMILE_OPERATOR_TABLE.items() for c, b_ in SIMILE_KEYWORD_TABLE.items() if b == b_}
 
 
 def _promote_identifier(node: ast_.Identifier) -> ast_.ASTNode:

@@ -16,11 +16,11 @@ from tests.mod.examples import EXAMPLES_FILES
 
 class TestBase:
     def test_empty_symbol_table(self):
-        make_symbol_table(ast_.Start(ast_.Statements([]), ""), True)
+        make_symbol_table(ast_.Start(ast_.Statements([]), ""), False)
         assert True
 
     def test_empty_symbol_table_with_standard_library(self):
-        make_symbol_table(ast_.Start(ast_.Statements([]), ""), False)
+        make_symbol_table(ast_.Start(ast_.Statements([]), ""), True)
         assert True
 
 
@@ -31,7 +31,7 @@ class TestSimileFiles:
             source = f.read()
         ast = parse(source, source_path)
         logger.debug(f"Analyzing file {source_path}")
-        analysis = semantic_analysis(ast, True)
+        analysis = semantic_analysis(ast, False)
         assert analysis is not None
 
     @pytest.mark.parametrize("source_path", EXAMPLES_FILES)
@@ -49,7 +49,7 @@ class TestSimileFiles:
             source = f.read()
         ast = parse(source, source_path)
         logger.debug(f"Analyzing file {source_path}")
-        analysis = semantic_analysis(ast, True)
+        analysis = semantic_analysis(ast, False)
         source_from_ast = ast_to_source(analysis.ast)
         assert source_from_ast is not None
 

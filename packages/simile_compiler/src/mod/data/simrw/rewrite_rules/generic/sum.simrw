@@ -1,5 +1,5 @@
 rule constant_sum_upto:
-    vars:
+    vars_in:
         c: T1
         S: set[T2]
         j: int
@@ -13,7 +13,7 @@ rule constant_sum_upto:
         is_numeric(T1)
 
 rule constant_sum:
-    vars:
+    vars_in:
         c: T1
         S: set[T2]
     rewrite:
@@ -25,7 +25,7 @@ rule constant_sum:
         is_numeric(T1)
 
 rule sum_upto_i:
-    vars:
+    vars_in:
         j: int
         k: int
     rewrite:
@@ -34,7 +34,7 @@ rule sum_upto_i:
         -(j-k-1)*(j+k) / 2
 
 rule sum_upto_i_squared:
-    vars:
+    vars_in:
         j: int
         k: int
     rewrite:
@@ -43,7 +43,7 @@ rule sum_upto_i_squared:
         -(j-k-1)*(2*j^2+2*j*k-j+2*k^2+k) / 6
 
 rule sum_with_mult:
-    vars:
+    vars_in:
         S: set[T1]
         m: T3
         E: T2

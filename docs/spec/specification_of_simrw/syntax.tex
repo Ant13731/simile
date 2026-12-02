@@ -2,17 +2,15 @@
 We extend Simile's parser with a rewriting-focused DSL, also following EBNF notation
 
 \begin{grammar}
-<Start> ::= <SimrwRules>
+<StartSimrw> ::= \{SimrwRule\}
 
-<SimrwRules> ::= \{SimwrRule\}
+<SimrwRule> ::= `rule' IDENTIFIER `:' NEWLINE INDENT [<VarsIn>] [<VarsOut>] <Rewrite> [<Guards>] DEDENT
 
-<SimrwRule> ::= `rule' IDENTIFIER `:' <VarsIn> [<VarsOut>] <Rewrite> [<Guards>]
+<VarsIn> ::= `vars\_in:' NEWLINE INDENT <Var> \{NEWLINE <Var>\} DEDENT
 
-<VarsIn> ::= `vars\_in:' NEWLINE INDENT <Var> DEDENT
+<VarsOut> ::= `vars\_out:' NEWLINE INDENT <Var> \{NEWLINE <Var>\} DEDENT
 
-<VarsOut> ::= `vars\_out:' NEWLINE INDENT <Var> DEDENT
-
-<Var> ::= IDENTIFIER `:' <TypeExpr> [<TraitStmt>]
+<Var> ::= <TypedName> [<TraitStmt>]
 
 <Rewrite> ::= `rewrite:' NEWLINE INDENT <Statements> [\lit{$\leadsto$} <Statements>] DEDENT
 

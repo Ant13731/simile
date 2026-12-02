@@ -1,33 +1,33 @@
 rule image:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         B: bag[T1]
     rewrite:
         R[B] ~> R~ <> B
 
 rule union:
-    vars:
+    vars_in:
         S: bag[T1]
         T: bag[T1]
     rewrite:
         S \/ T ~> [|x in dom(S) \/ dom(T) .: n = max(S[x] \/ T[x]) | x |-> n|]
 
 rule intersection:
-    vars:
+    vars_in:
         S: bag[T1]
         T: bag[T1]
     rewrite:
         S /\ T ~> [|x in dom(S) .: x in dom(T) and n = min(S[x] \/ T[x]) and n > 0 | x |-> n|]
 
 rule sum:
-    vars:
+    vars_in:
         S: bag[T1]
         T: bag[T1]
     rewrite:
         S + T ~> [|x in dom(S) \/ dom(T) .: n = sum(S[x] \/ T[x]) | x |-> n|]
 
 rule difference:
-    vars:
+    vars_in:
         S: bag[T1]
         T: bag[T1]
     rewrite:

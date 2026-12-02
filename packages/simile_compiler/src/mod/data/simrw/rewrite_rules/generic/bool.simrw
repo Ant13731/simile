@@ -1,5 +1,5 @@
 rule implication_negation:
-    vars:
+    vars_in:
         p: bool
         q: bool
     rewrite:
@@ -8,7 +8,7 @@ rule implication_negation:
         p and not q
 
 rule forall_negation:
-    vars:
+    vars_in:
         S: set[T1]
         f: procedure[(T1,), T2]
     rewrite:
@@ -17,7 +17,7 @@ rule forall_negation:
         not (exists x in S | not f(x))
 
 rule membership_negation:
-    vars:
+    vars_in:
         e: T1
         S: set[T1]
     rewrite:

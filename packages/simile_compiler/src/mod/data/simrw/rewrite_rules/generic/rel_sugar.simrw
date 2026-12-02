@@ -1,6 +1,6 @@
 
 rule override_assignment:
-    vars:
+    vars_in:
         f: relation[T1, T2]
         x: T1
         E: T2
@@ -8,35 +8,35 @@ rule override_assignment:
         f(x) := E ~> f := f <+> {x |-> E}
 
 rule override:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         Q: relation[T1, T2]
     rewrite:
         R <+> Q ~> Q \/ (dom(Q) <<| R)
 
 rule domain_restriction:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         S: set[T1]
     rewrite:
         S <| R ~> {x |-> y in R .: x in S | x |-> y}
 
 rule domain_subtraction:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         S: set[T1]
     rewrite:
         S <<| R ~> {x |-> y in R .: x not in S | x |-> y}
 
 rule range_restriction:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         S: set[T2]
     rewrite:
         S |> R ~> {x |-> y in R .: y in S | x |-> y}
 
 rule range_subtraction:
-    vars:
+    vars_in:
         R: relation[T1, T2]
         S: set[T2]
     rewrite:

@@ -151,6 +151,14 @@ class TokenType(Enum):
     UPTO = auto()
     CONCAT = auto()
 
+    # SimRW
+    RULE = auto()
+    VARS_IN = auto()
+    VARS_OUT = auto()
+    REWRITE = auto()
+    REWRITE_ARROW = auto()
+    WHEN = auto()
+
     def __repr__(self) -> str:
         return f"TokenType.{self.name}"
 
@@ -158,7 +166,7 @@ class TokenType(Enum):
         return self.name
 
 
-OPERATOR_TOKEN_TABLE = {
+SIMILE_OPERATOR_TABLE = {
     "·": TokenType.CDOT,
     ".:": TokenType.CDOT,
     ".": TokenType.DOT,
@@ -296,7 +304,7 @@ OPERATOR_TOKEN_TABLE = {
     "->": TokenType.RIGHTARROW,
 }
 
-KEYWORD_TABLE = {
+SIMILE_KEYWORD_TABLE = {
     # Primitive objects
     "true": TokenType.TRUE,
     "false": TokenType.FALSE,
@@ -365,3 +373,17 @@ TOKENS_THAT_CAN_ACT_AS_TYPE_IDENTIFIERS = [
     TokenType.TRAIT,
     TokenType.RECORD,
 ]
+
+SIMRW_OPERATOR_TABLE = {
+    **SIMILE_OPERATOR_TABLE,
+    "⇝": TokenType.REWRITE_ARROW,
+    "~>": TokenType.REWRITE_ARROW,
+}
+SIMRW_KEYWORD_TABLE = {
+    **SIMILE_KEYWORD_TABLE,
+    "rule": TokenType.RULE,
+    "vars_in": TokenType.VARS_IN,
+    "vars_out": TokenType.VARS_OUT,
+    "rewrite": TokenType.REWRITE,
+    "when": TokenType.WHEN,
+}

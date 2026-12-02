@@ -1,5 +1,5 @@
 rule left_associative_and:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool
@@ -7,7 +7,7 @@ rule left_associative_and:
         x and (y and z) ~> (x and y) and z
 
 rule left_associative_or:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool
@@ -15,7 +15,7 @@ rule left_associative_or:
         x or (y or z) ~> (x or y) or z
 
 rule flatten_nested_and:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool
@@ -23,7 +23,7 @@ rule flatten_nested_and:
         (x and y) and z ~> x and y and z
 
 rule flatten_nested_or:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool
@@ -31,27 +31,27 @@ rule flatten_nested_or:
         (x or y) or z ~> x or y or z
 
 rule double_negation:
-    vars:
+    vars_in:
         x: bool
     rewrite:
         not not x ~> x
 
 rule distribute_de_morgan_and:
-    vars:
+    vars_in:
         x: bool
         y: bool
     rewrite:
         not (x and y) ~> not x or not y
 
 rule distribute_de_morgan_or:
-    vars:
+    vars_in:
         x: bool
         y: bool
     rewrite:
         not (x or y) ~> not x and not y
 
 rule distribute_and_over_or_l:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool
@@ -61,7 +61,7 @@ rule distribute_and_over_or_l:
         expression_in_comprehension_predicate()
 
 rule distribute_and_over_or_r:
-    vars:
+    vars_in:
         x: bool
         y: bool
         z: bool

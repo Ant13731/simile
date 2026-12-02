@@ -2,13 +2,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TypeVar
 
-from src.mod.pipeline.scanner import KEYWORD_TABLE, TokenType, OPERATOR_TOKEN_TABLE, TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS
+from src.mod.pipeline.scanner import SIMILE_KEYWORD_TABLE, TokenType, SIMILE_OPERATOR_TABLE, TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS
 from src.mod.data import ast_
 from src.mod.pipeline.analysis.type_annotation_resolver import TypeAnnotationResolver
 
 T = TypeVar("T", bound=ast_.ASTNode)
-RESERVED_KEYWORDS = list(KEYWORD_TABLE.keys())
-DEFINABLE_KEYWORDS = [k for k, v in list(KEYWORD_TABLE.items()) + list(OPERATOR_TOKEN_TABLE.items()) if v in TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS]
+RESERVED_KEYWORDS = list(SIMILE_KEYWORD_TABLE.keys())
+DEFINABLE_KEYWORDS = [k for k, v in list(SIMILE_KEYWORD_TABLE.items()) + list(SIMILE_OPERATOR_TABLE.items()) if v in TOKENS_THAT_CAN_ACT_AS_IDENTIFIERS]
 
 
 @dataclass

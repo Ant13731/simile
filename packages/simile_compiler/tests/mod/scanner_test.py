@@ -3,8 +3,8 @@ import hypothesis
 
 from src.mod.pipeline.scanner import (
     scan,
-    OPERATOR_TOKEN_TABLE,
-    KEYWORD_TABLE,
+    SIMILE_OPERATOR_TABLE,
+    SIMILE_KEYWORD_TABLE,
     TokenType,
     Token,
     Location,
@@ -13,8 +13,8 @@ from src.mod.pipeline.scanner import (
 )
 
 # MARK: Setup
-TOKENS_AND_KEYWORDS = list(OPERATOR_TOKEN_TABLE.items()) + list(KEYWORD_TABLE.items())
-KEYWORDS_WITH_SPACE = list(filter(lambda item: " " in item, KEYWORD_TABLE.keys()))
+TOKENS_AND_KEYWORDS = list(SIMILE_OPERATOR_TABLE.items()) + list(SIMILE_KEYWORD_TABLE.items())
+KEYWORDS_WITH_SPACE = list(filter(lambda item: " " in item, SIMILE_KEYWORD_TABLE.keys()))
 
 
 def get_token_types(input_: str) -> list[TokenType]:
@@ -78,7 +78,7 @@ def test_double_symbols_with_space(
     if input_ in KEYWORDS_WITH_SPACE:
         # if the input is a keyword with an optional space,
         # only expect one keyword
-        expected = [KEYWORD_TABLE[input_], TokenType.NEWLINE, TokenType.EOF]
+        expected = [SIMILE_KEYWORD_TABLE[input_], TokenType.NEWLINE, TokenType.EOF]
 
     # special case for "is not in" since "is not" and "not in" are also keywords
     if input_ == "is not in":

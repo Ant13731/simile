@@ -9,7 +9,7 @@ import pytest
 from src.mod.data.ast_ import ASTNode
 from src.mod.data.simrw import GENERIC_REWRITE_RULE_PATHS, RAW_PYTHON_REWRITE_RULE_PATHS
 from src.mod.data.helpers import flatten
-from src.mod.pipeline.printer import simrw_ast_to_source, simrw_to_source
+from src.mod.pipeline.printer import ast_to_source, simrw_to_source
 from src.mod.pipeline.parser import parse_simrw_file, parse_simrw
 from src.mod.pipeline.optimizer.v2 import convert_simrw_to_rewrite_rules
 
@@ -47,7 +47,7 @@ class TestSimRWLibraryParse:
         assert len(simrw_asts) == 1
         simrw_ast = simrw_asts[0]
 
-        source_from_ast = simrw_ast_to_source(simrw_ast)
+        source_from_ast = ast_to_source(simrw_ast)
         round_trip_asts = parse_simrw(source_from_ast)
         assert len(round_trip_asts) == 1
         round_trip_ast = round_trip_asts[0]

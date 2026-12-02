@@ -1,11 +1,14 @@
 from dataclasses import dataclass, field
 import copy
 import pathlib
+from typing import ClassVar
 
 from src.mod.pipeline.scanner.tokens import (
     TokenType,
-    OPERATOR_TOKEN_TABLE,
-    KEYWORD_TABLE,
+    SIMILE_OPERATOR_TABLE,
+    SIMILE_KEYWORD_TABLE,
+    SIMRW_OPERATOR_TABLE,
+    SIMRW_KEYWORD_TABLE,
 )
 
 
@@ -73,6 +76,9 @@ class Scanner:
 
     text: str
     """Source code/input text to scan."""
+
+    OPERATOR_TABLE: dict[str, TokenType]
+    KEYWORD_TABLE: dict[str, TokenType]
 
     current_index_lexeme_start: int = 0
     """Pointer for the start of the currently examined token."""
@@ -333,11 +339,11 @@ class Scanner:
                 else:
                     self.add_token(TokenType.INTEGER, value)
             # Operators
-            case _ if c in {k[0] for k in OPERATOR_TOKEN_TABLE}:
+            case _ if c in {k[0] for k in self.OPERATOR_TABLE}:
                 self.ignore_newline = False
 
                 consumed_characters = c
-                possible_tokens: dict[str, TokenType] = {k: v for (k, v) in OPERATOR_TOKEN_TABLE.items() if k.startswith(consumed_characters)}
+                possible_tokens: dict[str, TokenType] = {k: v for (k, v) in self.OPERATOR_TABLE.items() if k.startswith(consumed_characters)}
                 # prev_possible_tokens = OPERATOR_TOKEN_TABLE
 
                 # Eliminate possible tokens until the dictionary is empty
@@ -345,11 +351,11 @@ class Scanner:
                     peek = self.peek()
                     if peek is None:
                         break
-                    peek_possible_tokens = {k: v for k, v in OPERATOR_TOKEN_TABLE.items() if len(k) > len(consumed_characters) and k.startswith(consumed_characters + peek)}
+                    peek_possible_tokens = {k: v for k, v in self.OPERATOR_TABLE.items() if len(k) > len(consumed_characters) and k.startswith(consumed_characters + peek)}
                     if len(peek_possible_tokens) == 0:
                         break
                     consumed_characters += self.advance()
-                    possible_tokens = {k: v for (k, v) in OPERATOR_TOKEN_TABLE.items() if k.startswith(consumed_characters)}
+                    possible_tokens = {k: v for (k, v) in self.OPERATOR_TABLE.items() if k.startswith(consumed_characters)}
 
                 # while len(possible_tokens) > 0:
                 #     prev_possible_tokens = possible_tokens
@@ -373,7 +379,7 @@ class Scanner:
                         f"Cannot find symbol {consumed_characters} in operator token table. Possible matches are {possible_tokens}, but none were valid with the next character {self.peek()}",
                     )
 
-                self.add_token(OPERATOR_TOKEN_TABLE[consumed_characters], consumed_characters)
+                self.add_token(self.OPERATOR_TABLE[consumed_characters], consumed_characters)
             case _ if c.isalpha() or c == "_":
                 self.ignore_newline = False
                 while True:
@@ -384,7 +390,7 @@ class Scanner:
                         break
                     self.advance()
                 value = self.text[self.current_index_lexeme_start : self.current_index]
-                token_type = KEYWORD_TABLE.get(value, TokenType.IDENTIFIER)
+                token_type = self.KEYWORD_TABLE.get(value, TokenType.IDENTIFIER)
 
                 if token_type == TokenType.IS:
                     if self.match_phrase(" not", True):
@@ -414,7 +420,11 @@ class Scanner:
 
 
 # TODO good error handling. need to catch as many errors as possible and return them instead of tokens
-def scan(text: str) -> list[Token]:
+def scan(
+    text: str,
+    operator_table: dict[str, TokenType] = SIMILE_OPERATOR_TABLE,
+    keyword_table: dict[str, TokenType] = SIMILE_KEYWORD_TABLE,
+) -> list[Token]:
     """Converts Simile source code into a list of tokens.
 
     Args:
@@ -427,7 +437,7 @@ def scan(text: str) -> list[Token]:
     if not text.endswith("\n"):
         text += "\n"
 
-    scanner = Scanner(text)
+    scanner = Scanner(text, operator_table, keyword_table)
     scanning_errors = []
 
     while not scanner.at_end_of_text:
@@ -453,5 +463,5 @@ def scan(text: str) -> list[Token]:
     raise ScannerError(scanning_errors, scanner.scanned_tokens)
 
 
-# This doesnt scan, although ">" and "-" are proper tokens
-# print(scan(">-"))
+def scan_simrw(text: str) -> list[Token]:
+    return scan(text, SIMRW_OPERATOR_TABLE, SIMRW_KEYWORD_TABLE)

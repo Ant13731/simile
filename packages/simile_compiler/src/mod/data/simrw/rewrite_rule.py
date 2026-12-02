@@ -59,11 +59,12 @@ class SimrwRule(RewriteRule):
     class_name: ClassVar[str] = "SimrwRule"
 
     _name: str
-    vars_: PatternMatchVars
+    vars_in: PatternMatchVars
+    vars_out: PatternMatchVars
     rewrite_left: ast_.ASTNode
-    rewrite_right: ast_.ASTNode
+    rewrite_right: ast_.ASTNode | None
     # These should be guarding functions that accept vars_
-    when: list[GuardCondition]
+    guards: list[GuardCondition]
 
     def name(self) -> str:
         return self._name
@@ -71,7 +72,7 @@ class SimrwRule(RewriteRule):
     def _apply(self, ast: ast_.ASTNode, type_synthesizer: TypeSynthesizer) -> ast_.ASTNode | None:
         # Attempt to structurally pattern match with the LH side
         # Collect the substituted vars in a dict for reversal later - assign a str to part of the AST
-        structure_matcher = StructureMatcher(set(self.vars_.keys()))
+        structure_matcher = StructureMatcher(set(self.vars_in.keys()))
         substitutions = structure_matcher.match(ast, self.rewrite_left)
         if not substitutions:
             logger.debug("Failed to match: couldn't find substitutions")
@@ -80,14 +81,14 @@ class SimrwRule(RewriteRule):
         # Check against typed vars (ast types should be a subset of the rewrite types)
         for name, matched_ast in substitutions.items():
             matched_ast_type = type_synthesizer.synthesize_type(matched_ast)
-            expected_var_type = self.vars_[name]
+            expected_var_type = self.vars_in[name]
             if not matched_ast_type.is_subtype(expected_var_type):
                 logger.debug("Failed to match: matched AST type is not a subtype of expected var type")
                 return None
 
         # Check guard conditions
-        for guard_condition in self.when:
-            if not guard_condition.guard(ast, self.vars_):
+        for guard_condition in self.guards:
+            if not guard_condition.guard(ast, self.vars_in):
                 logger.debug(f"Failed to match: guard condition {guard_condition.name}")
                 return None
 
