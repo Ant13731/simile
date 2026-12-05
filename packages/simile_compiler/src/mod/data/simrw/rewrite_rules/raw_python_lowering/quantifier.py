@@ -32,8 +32,3 @@ class QuantifierLoweringRewriteRule(RewriteRule):
                 [ast_.SetComprehension(ast.body)],
             )
         return None
-
-
-RAW_PYTHON_QUANTIFICATION_RULES: list[RewriteRule] = [
-    QuantifierLoweringRewriteRule(),
-]

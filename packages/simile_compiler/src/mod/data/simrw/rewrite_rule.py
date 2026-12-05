@@ -75,7 +75,7 @@ class SimrwRule(RewriteRule):
         structure_matcher = StructureMatcher(set(self.vars_in.keys()))
         substitutions = structure_matcher.match(ast, self.rewrite_left)
         if not substitutions:
-            logger.debug("Failed to match: couldn't find substitutions")
+            logger.debug(f"Failed to match {self.name()}: couldn't find substitutions")
             return None
 
         # Check against typed vars (ast types should be a subset of the rewrite types)
@@ -83,19 +83,34 @@ class SimrwRule(RewriteRule):
             matched_ast_type = type_synthesizer.synthesize_type(matched_ast)
             expected_var_type = self.vars_in[name]
             if not matched_ast_type.is_subtype(expected_var_type):
-                logger.debug("Failed to match: matched AST type is not a subtype of expected var type")
+                logger.debug(f"Failed to match {self.name()}: matched AST type is not a subtype of expected var type")
                 return None
 
         # Check guard conditions
         for guard_condition in self.guards:
             if not guard_condition.guard(ast, self.vars_in):
-                logger.debug(f"Failed to match: guard condition {guard_condition.name}")
+                logger.debug(f"Failed to match {self.name()}: guard condition {guard_condition.name}")
                 return None
 
+        # Apply the type rewrites
+        for var_name, var_type in self.vars_out.items():
+            ast_up_for_type_substitution = substitutions.get(var_name)
+            if not ast_up_for_type_substitution:
+                logger.warning(f"Failed to substitute type for {var_name} (couldn't find entry in the substitution dict)")
+                continue
+            if not isinstance(ast_up_for_type_substitution, ast_.Symbol):
+                logger.warning(f"Cannot apply type substitution {self.vars_in.get(var_name)} -> {var_type} to a non-symbol ASTNode {type(ast_up_for_type_substitution)}")
+                continue
+            ast_up_for_type_substitution.symbol_table_entry.declared_type = var_type
+
         # Apply the right hand structural match
-        # Substitute vars
+        # Substitute vars if needed
+        if not self.rewrite_right:
+            logger.debug(f"Rule {self.name()} matched with no replacement ast. Returning input AST")
+            return ast
+
         replacement_ast = deepcopy(self.rewrite_right)
         for name, matched_ast in substitutions.items():
             replacement_ast = replacement_ast.find_and_replace(ast_.Identifier(name), matched_ast)
-        logger.debug(f"Rewrite rule {self.name()} applied successfully")
+        logger.info(f"Rewrite rule {self.name()} applied successfully")
         return replacement_ast

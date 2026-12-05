@@ -1,6 +1,7 @@
 from functools import singledispatchmethod
 from dataclasses import dataclass, field
 from loguru import logger
+from copy import copy
 
 from src.mod.data import ast_
 
@@ -19,6 +20,9 @@ class StructureMatcher:
 
     @singledispatchmethod
     def _match(self, against: ast_.ASTFieldChildren, ast: ast_.ASTFieldChildren) -> bool:
+        # Matching rules for simrw need to consider statement rules vs expr rules.
+        # Every rule's left side is initially wrapped in a Statements node.
+        # If it has 1 item, it is an expr rule, else it is a statement rule
         raise NotImplementedError(f"Structural match not implemented for {type(ast)}. Attempted matching {ast} against {against}. Matched so far: {self._matched_so_far}")
 
     @_match.register
@@ -37,6 +41,27 @@ class StructureMatcher:
         return self._matched_so_far[against.name] == ast
 
     @_match.register
+    def _(self, against: ast_.Statements, ast: ast_.ASTFieldChildren) -> bool:
+        from src.mod.pipeline.printer.ast_ import ast_to_source
+
+        statements_to_match = len(against.items)
+        if statements_to_match == 1:
+            # Delegate to the expr rule handling
+            return self._match(against.items[0], ast)
+
+        # Statement rules only apply to statements
+        if not isinstance(ast, ast_.Statements):
+            return False
+
+        matched_prior_to_statement_rule = copy(self._matched_so_far)
+        for i in range(len(ast.items) - statements_to_match + 1):
+            if self._match(against.items, ast.items[i : i + statements_to_match]):
+                return True
+            # Reset substitutions from a failed match
+            self._matched_so_far = copy(matched_prior_to_statement_rule)
+        return False
+
+    @_match.register
     def _(self, against: ast_.ASTNode, ast: ast_.ASTFieldChildren) -> bool:
         from src.mod.pipeline.printer.ast_ import ast_to_source
 
@@ -46,12 +71,7 @@ class StructureMatcher:
         # Use a purely structural match, but at least one side must be a subclass or eq to the other
         if not issubclass(type(against), type(ast)) and not issubclass(type(ast), type(against)):
             return False
-        if len(list(against.children())) != len(list(ast.children())):
-            return False
-        for against_child, ast_child in zip(against.children(), ast.children()):
-            if not self._match(against_child, ast_child):
-                return False
-        return True
+        return self._match(list(against.children()), list(ast.children()))
 
     @_match.register
     def _(self, against: list, ast: ast_.ASTFieldChildren) -> bool:

@@ -1,4 +1,5 @@
 from src.mod.data.simrw.rewrite_rules.helpers import get_rewrite_rule_file_paths
+from src.mod.data.simrw.rewrite_rules.generic.cleanup import NestedStatementCollapseRule
 
 NUMERIC_RULE_PATHS = get_rewrite_rule_file_paths("generic", ["sum"])
 DESUGARING_RULE_PATHS = get_rewrite_rule_file_paths("generic", ["bag_sugar", "seq_sugar", "rel_sugar"])
