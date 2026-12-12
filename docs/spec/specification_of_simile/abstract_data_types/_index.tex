@@ -1,170 +1,281 @@
-% TODO merge this with the abstract data types section above and the design?
-% Non-determinism, short circuiting
+% This section only really needs to describe the data types and what concrete forms could represent each type. This is intended to be informal, the formal stuff comes after.
+% Revised Template:
+% Description (informal semantics)
+% Constructor (how to make this type or an instance of this type)
+% Concrete forms
+%  - Requirements to lower into each form (based on traits), then an informal description of the concrete type
+% Examples (optional)
+% TODO still need to fill out concrete forms
 
 \subsection{(Abstract) Data Types}
 For the most part, Simile's semantics resemble those of set theory and specification languages (specifically, Event-B). Aside from a few primitive types that abstract over bare set theory and programming language specific structures, like integer arithmetic and procedure definitions, all objects inherit properties from sets. For example, a sequence can be modelled as a set of pairs from natural numbers to the sequence element type.
 
-In the forthcoming sections, we explicitly state the design of these set-theory-inspired types, useful properties, and underlying implementations.
+The following are models of carrier (value) sets in Simile, formalizing the values contained by a type. Although we try to follow set theory where possible, some types opt for more conventional programming styles for ease of use and relevance to programming.
 
-\subsubsection{Primitives}
-With consideration to execution efficiency and the extensive amount of existing optimization in modern languages, Simile makes use of the following basic types:
+\subsubsection{Set}
+The base type in Simile is a \texttt{set}, representing a collection of unordered, unique values. The usual axioms for ZF (finite) set theory follow:
+% Taken from https://mathworld.wolfram.com/Zermelo-FraenkelAxioms.html
 \begin{description}
-    \item[Booleans] As the cornerstone of logical reasoning, booleans deserve an explicit type with reserved identifiers: $\mathbb{B} = \Set{true, false}$. Further, Simile provides a healthy supply of common operations beyond $\land$ and $\lor$: $\implies, \equiv, \impliedby, \forall, \exists,$ etc.
-    \item[Integers] While integers are a very mature type in the world of computing, trade-offs between arbitrary-precision and fixed-point arithmetic may require testing and careful review.
-    \\
-    If Simile chooses to represent numbers through conventional fixed point arithmetic, struggles with overflow and extremely large numbers are compounded by the innate non-determinism within Simile. For example, calculating the sum of a set of very large numbers can be done in arbitrary order, according to the semantics of mathematics (and Simile). But in fixed-point arithmetic, the resulting value can very well differ based on the order of operations. In other words, commutative math operations are no longer commutative under fixed precision. At some point in the computation pipeline, Simile will need to decide the order in which to evaluate the set, which may cause hard-to-spot bugs and unexpected runtime failures.
-    \\
-    Conversely, choosing arbitrary precision integers may bring Simile operators closer to mathematics at the cost of speed. The core features of Simile, while targeting formal methods users, attempt to efficiently execute set and relation operations. Adding checks for overflow on every mathematical operation may prove detrimental to performance.
-    \\
-    The implementation decision essentially is one of context vs. safety. To benchmark Simile with these types, we gather a list of examples and judge whether the performance hit is worth the reliability benefits. Specific questions to examine: How often does overflow occur in these examples? Do numbers approach the upper limits of fixed precision often enough to warrant accommodating infrastructure? What is the performance of fixed vs. arbitrary precision calculations.
-    \item[Floating Point Numbers] In a similar vein to integers, floats are an imperfect translation of real numbers into efficiently calculable representations. Since floats (or even reals) are not used as often in specifications as integers, we leave the implementation as the conventional 64-bit representation. However, we note that non-determinism on these operations will prove especially tricky, since the result of commutative complements may differ without explicit over/underflow.
-    \item[Strings] Strings are syntactic sugar over Sequences of characters, represented internally as a sequence of (fixed precision) integers. Eventually, Simile aims to support built-in string operations as seen in many common programming languages.
+    \item[\qquad Extensionality] Let $S_1, S_2$ be sets. Then $\Forall{e}{e \in S_1 \equiv e \in S_2 \implies S_1 = S_2}$
+    \item[\qquad Unordered Pair] $\Forall{a,b} \Exists{S} \Forall{e}{e \in S \equiv (e = a \lor e = b)}$
+    \item[\qquad Subsets] $\Forall{e}{e \in S_1 \equiv (e \in S_2 \land \varphi(e))}$
+    \item[\qquad Union] $\Forall{S_1} \Exists{S_2} \Forall{e}{e \in S_2 \equiv (\Exists{S_3}{S_3 \in S_1 \land e \in S_3})}$
+    \item[\qquad Power set] $\Forall{S_1} \Exists{S_2} \Forall{e}{e \in S_2 \equiv e \subseteq S_1}$
+    % \item[Infinity] $\Exists{S}{\Set{} \in S \land \Forall{x \in S}{x \cup \Set{x} \in S}}$ % Dont allow infinity?
+    \item[\qquad Replacement] $(\Forall{x,y,z}{\varphi(x,y,p) \land \varphi(x,z,p) \implies y = z}) \implies \Forall{S_1} \Exists{S_2} \Forall{y}{y \in S_2 = (\Exists{x \in S_1}{\varphi(x,y,p)})}$. Alternatively, for a function $f$, $\Forall{S_1} \Exists{S_2}{S_2 = \Set{s \in S_1}{f(x)}}$.
+    \item[\qquad Foundation] $\Forall{S}{S \neq \Set{} \implies (\Exists{x \in S}{S \cap x = \Set{}})}$
+\end{description}
+Unlike ZF set theory, we enforce that elements of a Simile set are of the same type. Tuples are the only mixed-type collection in Simile (details below).
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructors:] $\Set{}$, $\Set{x, y, ...}$, $\Set{x \in S}{P}{E}$
+  \item[\qquad Operators:] $=, \neq, \in, \not\in, powerset, :\in, \cup, \cap, \setminus, \times, \subset, \subseteq, \supset, \subseteq, \not\subset, \not\subseteq, \not\supset, \not\subseteq, card$
+  \item[\qquad Quantification operators:] $fold, iter, \forall, \exists, \bigcup, \bigcap, \lambda, \sum, \prod, min, max$
 \end{description}
 
-\subsubsection{Sets}
-Foundational Simile type: an unordered, unique collection of objects.
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad Hashset]
+  \item[\qquad Treeset]
+  \item[\qquad Array]
+  \item[\qquad Bitset]
+  \item[\qquad Roaring Bitset]
+  \item[\qquad Pathmap]
+  \item[\qquad Trie]
+\end{description}
+Additional information related to properties of sets (like cardinality) may be stored alongside the concrete form to speed up property-based operations.
 
-Sets may be used in two ways:
-\begin{enumerate}
-    \item Enumerations by way of $\Set{x,y,z}$ (read: The set of elements $x,y$, and $z$)
-    \item Comprehensions of the form $\Set{x \in S}{p(x)}{f(x)}$ (read: The set of function $f$ applied to all elements in $S$ satisfying predicate $p(x)$). A small effort is made to accommodate a shorthand form, wherein $\Set{x \in S}{true}{x}$ may be written as $\Set{x \in S}{x}$.
-\end{enumerate}
+\subsubsection{Boolean}
+In ZF, booleans are defined by a set with two elements $\Set{false, true} = \Set{\Set{}, \Set{\Set{}}}$.
 
-Sets, as mathematical objects with only two major restrictions, lend themselves well to a variety of computational implementations. Arrays, ordered arrays, hash maps, bit sets, roaring bit sets, path maps, and tries can all be used to satisfy the uniqueness property and hide an internally ordered representation from users.
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructors:] $true, false$.
+  \item[\qquad Operators:] $\lnot, \equiv, \not\equiv, \implies, \land, \lor$
+\end{description}
 
-% Arrays, heaps, hashmaps, bitsets, roaring bitsets, pathmaps, tries?
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad 1-byte Booleans]
+\end{description}
 
-No matter the underlying implementation, the optimizer may make use of syntactically-analyzed set sizes to direct the choice of lowered iterator. Further, recording the cardinality of a set at runtime may prove beneficial to the performance of common cardinality-based specification expressions at a very small memory cost. Other properties based on element type, like max/min for numeric types, limits for numeric ranges, maximum sizes, may be useful.
+\subsubsection{Integer}
+While integers are a very mature type in the world of computing, trade-offs between arbitrary-precision and fixed-point arithmetic may require testing and careful review.
+
+If Simile chooses to represent numbers through conventional fixed point arithmetic, struggles with overflow and extremely large numbers are compounded by the innate non-determinism within Simile. For example, calculating the sum of a set of very large numbers can be done in arbitrary order, according to the semantics of mathematics (and Simile). But in fixed-point arithmetic, the resulting value can very well differ based on the order of operations. In other words, commutative math operations are no longer commutative under fixed precision. At some point in the computation pipeline, Simile will need to decide the order in which to evaluate the set, which may cause hard-to-spot bugs and unexpected runtime failures.
+
+Conversely, choosing arbitrary precision integers may bring Simile operators closer to mathematics at the cost of speed. The core features of Simile, while targeting formal methods users, attempt to efficiently execute set and relation operations. Adding checks for overflow on every mathematical operation may prove detrimental to performance.
+
+The implementation decision essentially is one of context vs. safety. To benchmark Simile with these types, we gather a list of examples and judge whether the performance hit is worth the reliability benefits. Specific questions to examine: How often does overflow occur in these examples? Do numbers approach the upper limits of fixed precision often enough to warrant accommodating infrastructure? What is the performance of fixed vs. arbitrary precision calculations.
+
+For now, we stick with a fixed precision representation: a bit-size limit $n$ for integers (up to 128 bits), we can express the possible options for int values as: $\Set{x \in -2^{n-1} \upto 2^{n-1} - 1}{x}$.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor (regex):] $[-][0-9]+$
+  \item[\qquad Operators:] $>, <, \geq, \leq, mod, +, -, *, /, ^\wedge, \upto$, integer division (\texttt{div}), negation (unary $-$)
+\end{description}
+
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad 128-bit Signed Integers]
+  \item[\qquad 64-bit Signed Integers]
+  \item[\qquad 32-bit Signed Integers]
+  \item[\qquad 16-bit Signed Integers]
+  \item[\qquad 8-bit Signed Integers]
+  \item[\qquad 128-bit Unsigned Integers]
+  \item[\qquad 64-bit Unsigned Integers]
+  \item[\qquad 32-bit Unsigned Integers]
+  \item[\qquad 16-bit Unsigned Integers]
+  \item[\qquad 8-bit Unsigned Integers]
+\end{description}
+
+\subsubsection{Float}
+In a similar vein to integers, floats are an imperfect translation of real numbers into efficiently calculable representations. Since floats (or even reals) are not used as often in specifications as integers, we leave the implementation as the conventional 64-bit representation. However, we note that non-determinism on these operations will prove especially tricky, since the result of commutative complements may differ without explicit over/underflow.
+Following IEEE-754 for 64-bit floating point numbers %TODO cite
+with variables $e_{bits} = 11, m_{bits} = 52, e = 2^{e_{bits}}-1023, m = 2 \times 2^{m_{bits}}$ where $-2^e\times m \leq f \leq 2^e\times m$: $\Set{x \in int, y \in int}{x \neq 0 \land -1.79\times 10^{308} \leq y/x \leq 1.79\times 10^{308}}{y/x}$
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor (regex):] $[-][0-9]*\backslash.[0-9]+$
+  \item[\qquad Operators:] $>, <, \geq, \leq, mod, +, -, *, /, ^\wedge$, integer division (\texttt{div}), negation (unary $-$)
+\end{description}
+
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad 64-bit Signed Floats]
+  \item[\qquad Fractional Integer]
+\end{description}
+
+\subsubsection{String}
+Strings are syntactic sugar over Sequences of characters, represented internally as a sequence of (fixed precision) integers. Eventually, Simile aims to support built-in string operations as seen in many common programming languages.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor (regex):] $\texttt{"}[^\wedge\texttt{"}]*\texttt{"}$
+\end{description}
+
+% TODO dont allow strings for now?
+
+\subsubsection{Tuple}
+In Simile, tuples are mix-typed ordered collections that correspond to the formal definitions of $(a,b) = \Set{\Set{a}, \Set{a, b}}$ and $(a_1, a_2, ..., a_n) = ((a_1, .., a_{n-1}), a_n)$. This definition contrasts sequences, which have a uniform element type, however both types remain immutable and usable within hashed collections.
+
+\paragraph{Usage}
+\begin{description}
+  \item[Literal constructor:] $(), (a,), (a,b), ...$
+  \item[Accessors:] $t.0$ gets the first element, $t.1$ gets the second element, etc. Variables cannot yet be used to access tuple values because we must know the type of every expression statically to serve the optimizer.
+\end{description}
+
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[Contiguous Array]
+\end{description}
+
+\subsubsection{Relation}
+In set theory, relations can be represented as a set of tuples that satisfy $(a,b) = (c,d) \equiv a = c \land b = d$. Composing the types together, we have that a relation from the domain $A$ to the range $B$ can be represented as $relation[A, B] = set[(A,B)]$. In Event-B, two-element tuples can be represented with the $\mapsto$ infix operator, so $(a,b) = \Set{\Set{a}, \Set{a,b}} = a \mapsto b$.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor:] $\Set{}$, $\Set{a \mapsto b, c \mapsto d, ...}$, $\Set{(a,b) \in S}{a \mapsto b}$.
+  \item[\qquad Operators:] ${}^{-1}, \circ, R[S], R(e), \oplus, dom, ran, \domres, \domsub, \ranres, \ransub, R[B], \rel, \trel, \srel, \strel, \pfun, \tfun, \pinj, \tinj, \psur, \tsur, \tbij$
+\end{description}
+
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad Set of tuples]
+  \item[\qquad Hashmap]
+  \item[\qquad Hashmap with a sequence range]
+  \item[\qquad Inverse Hashmap]
+  \item[\qquad Bidirectional Hashmap]
+  \item[\qquad Bitmatrix]
+\end{description}
+
+\paragraph{Relational Subtypes} Broadly speaking, relations denote sets of pairs where the domain, range, and relationship are not bound by any conditions. However, when generating code based on purely mathematical relations, it can be advantageous to use notions of totality, injectivity, surjectivity, etc. In particular, these named relational subtypes can be described with four properties: totality on the domain, totality on the range, one-to-many, and many-to-one.
+
+The below table converts conventional relational subtypes into traits:
+\begin{center}
+\begin{longtable}{l c c c c}
+  & Domain Totality & Range Totality & One-to-Many & Many-to-one \\
+  \endhead
+  Relation ($\rel$)                     & & & & \\
+                                        & & & & \cmark \\
+  Partial Function ($\pfun$)            & & & \cmark & \\
+  Partial Injection ($\pinj$)           & & & \cmark & \cmark \\
+  Surjective Relation ($\srel$)         & & \cmark & & \\
+                                        & & \cmark & & \cmark \\
+  Partial Surjection ($\psur$)          & & \cmark & \cmark & \\
+                                        & & \cmark & \cmark & \cmark \\
+  Total Relation ($\trel$)              & \cmark & & & \\
+                                        & \cmark & & & \cmark \\
+  Total Function ($\tfun$)              & \cmark & & \cmark & \\
+  Total Injection ($\tinj$)             & \cmark & & \cmark & \cmark \\
+  Total Surjective Relation ($\strel$)  & \cmark & \cmark & & \\
+                                        & \cmark & \cmark & & \cmark \\
+  Total Surjection ($\tsur$)            & \cmark & \cmark & \cmark & \\
+  Bijection ($\tbij$)                   & \cmark & \cmark & \cmark & \cmark \\
+\end{longtable}
+\end{center}
+
+% TODO probably dont need this anymore?
+% \paragraph{Subtype Properties}
+% Properties that can affect code generation may involve:
+% \begin{itemize}
+%   \item New properties after applying operations on sets/relations
+%   \item Size of result
+%   \item Validity of operations
+%   \item Deterministic nature of operations
+%   \item Super/subset properties
+%   \item Relational identities
+% \end{itemize}
+% %
+% Below is a list of the impact of these properties.
+% \\
+% Domain Totality:
+% \begin{itemize}
+%   \item $R[S] \neq \emptyset$
+%   \item $R(S)$ is always valid
+%   \item $R^{-1}$ is TR
+%   \item $|R| \geq dom(R)$
+% \end{itemize}
+% %
+% Range Totality:
+% \begin{itemize}
+%   \item $R^{-1}$ is T
+%   \item $|R| \geq ran(R)$
+% \end{itemize}
+% %
+% Domain One-to-manyness:
+% \begin{itemize}
+%   \item $R(\Set{e})$ is deterministic
+%   \item $|R[\Set{e}]| = 1$
+%   \item $|R[S]| \leq |S|$
+%   \item $|R| \leq dom(R)$
+% \end{itemize}
+% %
+% Range One-to-manyness:
+% \begin{itemize}
+%   \item $|R| \leq ran(R)$
+% \end{itemize}
+
+\subsubsection{Bag}
+Bags (or multisets) are used to express unordered collections containing duplicates through a relational (many-to-one function: $bag[T] = relation[T, int]$. Once the count of an item reaches 0, the item is removed from the bag. Bags may carry specialized behaviours for conventional relation operations. For example, relational image ($R[B]$) with a bag argument will now return a bag, where the number of occurrences of the resulting item replaces what would otherwise be a regular set of those items.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor:] $\Bag{}$, $\Bag{x, y, ...}$, $\Bag{x \in S}{P}{E}$
+  \item[\qquad Operators:] $\cup, \cap, +, -, size$
+\end{description}
+
+\paragraph{Concrete Forms} Including those from Relations or Sequences:
+\begin{description}
+  \item[\qquad Hashmap]
+  \item[\qquad Array]
+\end{description}
+
+\subsubsection{Sequence}
+Similar to tuples, sequences represent ordered collections, but unlike tuples, these are of uniform type. Defined from a relational function, $sequence[T] = relation[int, T]$ where the domain $\geq 0$.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor:] $\List{}$, $\List{x, y, ...}$, $\List{x \in S}{P}{E}$
+  \item[\qquad Operators:] $\concat$
+\end{description}
+
+\paragraph{Concrete Forms} Including those from Relations:
+\begin{description}
+  \item[\qquad Array]
+  \item[\qquad ArrayList]
+  \item[\qquad Linked List]
+  \item[\qquad Doubly Linked List]
+\end{description}
+
+\subsubsection{Record}
+Records act like a named, ordered tuple; effectively a $relation[str, T]$ where $T$ may be any combination of types. Let record $R'$ be defined with fields $f_1, f_2, ...$. Then the view $R': relation[str, T] = \Set{f_1 \mapsto v_1, f_2 \mapsto v_2, ...}$ can be used. The type is inherently ordered, so there is a another relational view: $R_{type}: relation[int, type[T]] = \Set{0 \mapsto v_{type_1}, 1 \mapsto v_{type_2}, ...}$.
+
+\paragraph{Usage}
+\begin{description}
+  \item[\qquad Literal constructor:] $Record(x, y, ...)$
+  \item[\qquad Operators:] record access (ex. $r.field\_name$)
+\end{description}
+
+\paragraph{Concrete Forms}
+\begin{description}
+  \item[\qquad Contiguous Memory Blocks]
+  \item[\qquad Hashmap]
+  \item[\qquad Array]
+\end{description}
+
+% \subsubsection{Procedure}
+% A conventional programmatic construct that may represent a pure function or effectful imperative commands.
+
+% Operators: Procedure call (ex. $foo(bar)$)
+
+% \subsubsection{Generic}
 
 
-\subsubsection{Relations}
-Relations are sets that make use of paired/maplet elements (i.e., they define a relationship between two sets). Like sets, implementations may vary greatly, with the potential to increase efficiency of relation-specific operations.
 
-% Array of tuples, bimaps, bimaps with lists, bimaps with pointers, pathmaps, tries?
-
-Like sets, relations may benefit from compile-time computed properties: size of the domain, size of the range, totality, many-to-oneness, $O(1)$ access to the domain and range, and access to associated domain/range properties.
-
-
-% Once everything is settled, see about theorem provers, HOL/Lean, to force correct handling of definedness
-
-
-% TODO add a section discussion nondeterminism, operator behaviour, justification, etc.
-
-\paragraph{Relational Subtypes}
-The notion of a relation is a broad classification of a set of pairs, where the domain, range, and relationship are not bound by any conditions. However, when generating code based on purely mathematical relations, it can be advantageous to use notions of totality, injectivity, surjectivity, etc. In particular, these named relational subtypes can be described with four properties: total on the domain, total on the range, one-to-many, and many-to-one.
-
-The below table converts conventional notation into these four subtypes:
-\begin{table}[H]
-  \centering\begin{tabular}{|c|c|c|c|c|}
-    \hline
-    Relational Subtype & \multicolumn{4}{c|}{Properties}\\
-    & T & TR & 1- & 1-R\\
-    \hline
-    Relation & & & & \\
-     & & & & \checkmark \\
-    Partial Function & & & \checkmark & \\
-    Partial Injection & & & \checkmark & \checkmark \\
-    Surjective Relation & & \checkmark & & \\
-     & & \checkmark & & \checkmark \\
-    Partial Surjection & & \checkmark & \checkmark & \\
-     & & \checkmark & \checkmark & \checkmark \\
-    Total Relation & \checkmark & & & \\
-     & \checkmark & & & \checkmark \\
-    Total Function & \checkmark & & \checkmark & \\
-    Total Injection & \checkmark & & \checkmark & \checkmark \\
-    Total Surjective Relation & \checkmark & \checkmark & & \\
-     & \checkmark & \checkmark & & \checkmark \\
-    Total Surjection & \checkmark & \checkmark & \checkmark & \\
-    Bijection & \checkmark & \checkmark & \checkmark & \checkmark \\
-    % Relation & \\
-    % Total Relation & T \\
-    % Surjective Relation & TR \\
-    % Total Surjective Relation & T, TR \\
-    % Partial Function & 1-\\
-    % Total Function & T, 1-\\
-    % Partial Injection & 1-, 1-R\\
-    % Total Injection & T, 1-, 1-R\\
-    % Partial Surjection & TR, 1-\\
-    % Total Surjection & T, TR, 1-\\
-    % Bijection & T, TR, 1-, 1-R\\
-    % Should we consider Partial Bijection too?
-    % Partial Bijection  & \\
-    \hline
-  \end{tabular}
-  \caption{Conventional mathematical notation of relational subtypes decomposed into four properties: domain totality (T), range totality (TR), domain one-to-manyness (1-), and range one-to-manyness (1-R)}
-  \label{tab:relSubtype}
-\end{table}
-
-\paragraph{Subtype Properties}
-Properties that can affect code generation may involve:
-\begin{itemize}
-  \item New properties after applying operations on sets/relations
-  \item Size of result
-  \item Validity of operations
-  \item Deterministic nature of operations
-  \item Super/subset properties
-  \item Relational identities
-\end{itemize}
-%
-Below is a list of the impact of these properties.
-\\
-Domain Totality:
-\begin{itemize}
-  \item $R[S] \neq \emptyset$
-  \item $R(S)$ is always valid
-  \item $R^{-1}$ is TR
-  \item $|R| \geq dom(R)$
-\end{itemize}
-%
-Range Totality:
-\begin{itemize}
-  \item $R^{-1}$ is T
-  \item $|R| \geq ran(R)$
-\end{itemize}
-%
-Domain One-to-manyness:
-\begin{itemize}
-  \item $R(\Set{e})$ is deterministic
-  \item $|R[\Set{e}]| = 1$
-  \item $|R[S]| \leq |S|$
-  \item $|R| \leq dom(R)$
-\end{itemize}
-%
-Range One-to-manyness:
-\begin{itemize}
-  \item $|R| \leq ran(R)$
-\end{itemize}
-
-\subsubsection{Bags}
-Bags (or Multisets) are a refinement of relations wherein, for a bag with element type $T$, the bag is a relational function from $T \rightarrow \mathbb{Z}^+$, denoting the count of items in a collection. Once the count of an item reaches 0, the item is removed from the bag.
-
-Bags must be many-to-one and carry specialized behaviours for conventional relation operations. For example, relational image ($R[B]$) with a bag argument will now return a bag, where the number of occurrences of the resulting item replaces what would otherwise be a regular set of those items.
-
-Additional fields to record the size of the bag (sum of the range) may prove useful.
-
-\subsubsection{Sequences}
-Sequences are yet another refinement of relations where a sequence with element type $T$ represents a relational function from $\mathbb{N} \rightarrow T$ that is total on some defined bounds.
-
-The dense nature of sequence domains, along with knowledge of sequence sizes, may open up further data type refinements.
-
-\subsection{Data Type Operations}
-\subsubsection{Primitives}
-\subsubsection{Sets}
-\subsubsection{Relations}
-\subsubsection{Bags}
-\subsubsection{Sequences}
-
-
-% Table to summarize types, traits, and operations
-
-% TODO remove the user-facing specification section? this should contain the intuition and the specification of it too...
-% Probably dont need a purpose/motivation for all these types, but we could give one paragraph at the beginning here.
-
-% We should really tie this to the set theory semantics it is based off of: ex. ints in this language are unbounded and commutative, following the exact behaviour of ints in set theory. Users of set theory will not get any surprises from this
-% TODO move this to the specification, right after syntax
-% TODO also include the corresponding concrete types here?
-
-\subsubsection{Traits}
+% \subsubsection{Traits}
 % Description, Purpose, and Motivation: What is this construct for? Why do we need it? What is it based off of (find source)?
 % Semantics: What do traits represent? What does it mean when a type has a trait?
 % For each trait:
@@ -173,33 +284,21 @@ The dense nature of sequence domains, along with knowledge of sequence sizes, ma
 % - Assumptions, Invariants/Laws
 % Maybe a table to summarize each trait?
 
-\subsubsection{Boolean}
-\subsubsection{Integer}
-\subsubsection{Float}
-\subsubsection{String}
-\subsubsection{Set}
-\subsubsection{Relation}
-\subsubsection{Sequence}
-\subsubsection{Bag}
-\subsubsection{Tuple}
-\subsubsection{Record}
-\subsubsection{Procedure}
-\subsubsection{Generic}
-% Description, Purpose, and Motivation: What is this type for? Why do we need it? What is it based off of (find source)?
-% Semantics: What do values represent? What does it mean to have an object of this type?
-% Making this type: Example of its construction/constructors
-% Examples of its use
-% Relationships to other types (super/subtypes)
-% Allowed traits (and how they affect this type)
-% Restricted traits (and why we restrict them; what are the alternatives?)
-% Formal definition
-% Assumptions, Invariants/Laws
-% Any other notes (edge cases, differences from normal execution)
-\subsubsection{Operations}
-% For each operation (include basic operations like equality, etc.):
-% - Description: What is it used for? What is its purpose? Why do we need it? Where does it come from (find source)?
-% - Example usage
-% - Traits that affect this operator (and how they affect the operator)
-% - Formalized type definition (with and without traits)
-% - Any other notes/Detailed knowledge on this operator (edge cases, differences from normal execution)
-% - Assumptions, Invariants/Laws
+% % Description, Purpose, and Motivation: What is this type for? Why do we need it? What is it based off of (find source)?
+% % Semantics: What do values represent? What does it mean to have an object of this type?
+% % Making this type: Example of its construction/constructors
+% % Examples of its use
+% % Relationships to other types (super/subtypes)
+% % Allowed traits (and how they affect this type)
+% % Restricted traits (and why we restrict them; what are the alternatives?)
+% % Formal definition
+% % Assumptions, Invariants/Laws
+% % Any other notes (edge cases, differences from normal execution)
+% \subsubsection{Operations}
+% % For each operation (include basic operations like equality, etc.):
+% % - Description: What is it used for? What is its purpose? Why do we need it? Where does it come from (find source)?
+% % - Example usage
+% % - Traits that affect this operator (and how they affect the operator)
+% % - Formalized type definition (with and without traits)
+% % - Any other notes/Detailed knowledge on this operator (edge cases, differences from normal execution)
+% % - Assumptions, Invariants/Laws

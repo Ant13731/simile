@@ -103,7 +103,7 @@ Some types are incompatible with some traits, and some types must have some trai
 
 \begin{center}
 \begin{longtable}{l c c c c c}
-    & none & bool & int & float & str \\
+    & \texttt{none} & \texttt{bool} & \texttt{int} & \texttt{float} & \texttt{str} \\
     \endhead
     Immutable & \cmark & \cmark & \cmark & \cmark & \cmark \\
     Literal  & None & \cmark & \cmark & \cmark & \cmark \\
@@ -131,7 +131,7 @@ Some types are incompatible with some traits, and some types must have some trai
 \paragraph{Collections}
 \begin{center}
 \begin{longtable}{l c c c c c c}
-    & tuple & set & enum & relation & bag & sequence \\
+    & \texttt{tuple} & \texttt{set} & \texttt{enum} & \texttt{relation} & \texttt{bag} & \texttt{sequence} \\
     \endhead
     Immutable & \cmark & \cmark & \ccmark & \cmark & \cmark & \cmark \\ % TODO should add frozen to restrict modification of the set itself, rather than just restricting reassignment
     Literal & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
@@ -163,7 +163,7 @@ Some types are incompatible with some traits, and some types must have some trai
 \paragraph{Other}
 \begin{center}
 \begin{longtable}{l c c c}
-    & record & procedure & type (generic) \\
+    & \texttt{record} & \texttt{procedure} & \texttt{type} (generic) \\
     \endhead
     Immutable & \cmark & \xmark & \cmark \\
     Literal & \cmark & \xmark & \cmark \\
