@@ -55,9 +55,17 @@
 \newcommand{\Forallttt}{\Quantifier{\texttt{forall}}}
 \newcommand{\Existsttt}{\Quantifier{\texttt{exists}}}
 
-\newcommand{\Fold}[4]{%
+
+\makeatletter
+\newcommand{\Fold}[3]{%
+  \@ifnextchar\bgroup
+    {\Fold@four{#1}{#2}{#3}}
+    {\texttt{fold } #1 : #2 \mid #3}%
+}
+\newcommand{\Fold@four}[4]{%
   \texttt{fold } #1 : #2 \cdot #3 \mid #4%
 }
+\makeatother
 
 \makeatletter
 \newcommand{\Iter}[3]{%
@@ -98,3 +106,67 @@
   \fi}
 \pretocmd{\start@align}{\let\footnote\align@footnote}{}{}
 \makeatother
+
+% NOTE: BELOW FORMATTING WAS AI GENERATED
+% ================================================================ Simile token macros (work in text and math)
+\newcommand{\simkw}[1]{\ifmmode\text{\textbf{#1}}\else\textbf{#1}\fi}
+\newcommand{\simty}[1]{\ifmmode\textcolor{green!45!black}{\mathsf{#1}}\else\textcolor{green!45!black}{\textsf{#1}}\fi}
+\newcommand{\simtrait}[1]{\ifmmode\text{\textcolor{blue!55!black}{\textsf{#1}}}\else\textcolor{blue!55!black}{\textsf{#1}}\fi}
+\newcommand{\simexpr}[1]{$\displaystyle #1$}                % an expression inside text-mode content
+% trait lines inside a guard, as in:   x : set[T] / trait nonempty / trait min = 0
+\newcommand{\rwtrait}[1]{\quad\simkw{trait}\ \simtrait{#1}}
+\newcommand{\rwtraitv}[2]{\quad\simkw{trait}\ \simtrait{#1} = #2}
+
+% One line of Simile code at nesting depth #1 (indentation = block structure, no end-markers).
+% Long lines wrap with a hanging indent one level deeper.
+\newlength{\simind}\setlength{\simind}{1.6em}
+\newcommand{\simline}[2]{\par\noindent
+  \hangindent=\dimexpr\simind*(#1+1)\relax \hangafter=1
+  \hspace*{\dimexpr\simind*#1\relax}#2\par}
+\newenvironment{simcode}{\begingroup\small\setlength{\parskip}{0.15ex}\medskip}{\medskip\endgroup}
+
+% ================================================================ rewrite rules: stacked form only
+\newcommand{\rwto}{\mathrel{\leadsto}}
+\newcommand{\rwguardlabel}{\emph{Guards.}}
+\newlength{\rwstackind}\setlength{\rwstackind}{2em}   % indent of lhs and rhs
+\newcommand{\rwrulewidth}{0.5\linewidth}              % separator length
+\newcommand{\retype}[3]{#1 : #2 \rwto #3}             % guard:  s : set[T] ~> array[T]
+\newlength{\rwwn}
+
+% LH, with the name flush right on the same line (first line of lhs is shortened to make room)
+\newcommand{\rwlhs}[2]{%
+  \settowidth{\rwwn}{\textsc{#1}}%
+  \begingroup\raggedright\noindent
+  \parshape=2 \rwstackind \dimexpr\linewidth-\rwstackind-\rwwn-1em\relax
+              \dimexpr\rwstackind+1.5em\relax \dimexpr\linewidth-\rwstackind-1.5em\relax
+  \rlap{\kern\dimexpr\linewidth-\rwstackind-\rwwn\relax\textsc{#1}}#2\par\endgroup}
+
+%   ~>
+%       RH
+\newcommand{\rwrhs}[1]{\vspace{0.5ex}\noindent$\rwto$\par\vspace{0.5ex}%
+  \begingroup\raggedright\leftskip=\rwstackind\relax\hangindent=1.5em\hangafter=1 #1\par\endgroup}
+
+% guards (one per line) and note, flush left
+\newcommand{\rwguardbox}[1]{\begin{tabular}[t]{@{}l@{\quad}l@{}}\footnotesize\rwguardlabel &
+      \footnotesize$\begin{array}[t]{@{}l@{}} #1 \end{array}$\end{tabular}}
+\newcommand{\rwfoot}[2]{%
+  \ifblank{#1}{}{\par\vspace{1.2ex}\noindent\rwguardbox{#1}\par}%
+  \ifblank{#2}{}{\par\vspace{0.4ex}\noindent{\footnotesize\emph{Note.} #2}\par}}
+
+% separator between consecutive rules (not before the first); \setcounter{rwn}{0} resets it
+\newif\ifrwhairline \rwhairlinetrue
+\newcounter{rwn}
+\newcommand{\rwbreak}{%
+  \ifnum\value{rwn}>0
+    \par\vspace{2.4ex}%
+    \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
+    \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
+  \fi
+  \stepcounter{rwn}}
+
+% \rewrite{Name}{guards, rows separated by \\}{lhs}{rhs}{note}
+% lhs and rhs are text-mode content: \simexpr{math} for an expression, \simline rows for code
+\newcommand{\rewrite}[5]{%
+  \rwbreak\noindent\begin{minipage}{\linewidth}
+    \rwlhs{#1}{#3}\rwrhs{#4}\rwfoot{#2}{#5}
+  \end{minipage}\par}

@@ -1,10 +1,45 @@
 
 \subsection{Key Ideas}
+To better understand Simile, we must first review the intuition and ideas that this research set out to explore. The below sections discuss major systems of Simile, moving towards the "how" instead of just the "why".
 \subsubsection{Syntax}
 % What is the design/key ideas of the syntax of simile
 % - encourage programs closer to the specification/formal notation
 % - very high level language
+
+Simile aims to be a very high level language that anyone with undergraduate experience in formal notation or Python could easily pick up, with an emphasis on set theory syntax and terminology inspired by Event-B. Just as Simile's optimization focuses on collections of objects, the syntax is designed around sets, relations, and everything in between. Generally, operators use unicode symbols where possible, but ASCII variants are also supplied to ease the process of writing Simile code.
+
+Quantifications are a main selling feature of Simile, taking on the form of $\Set{x \in S}{x}$ and $\Forall{x \in S}{P(x)}$. Operators on sets and relations are built in, including union, intersection, cartesian product, composition, domain restrictions/subtractions, bag operations, sequence operations, and more.
+
+Simile intentionally takes on a more formal guise so that it is closer to a pure mathematical specification. Object references and effectful functions are intentionally limited to preserve set theoretic semantics. In addition to abstracting away the concrete concerns of low-level code, this notation allows for proof derivations to more easily be built from the code itself.
+
 \subsubsection{Semantics}
+The semantics follow that of set theory as far as reasonable for a computer to execute efficiently. Integers, sets, and relations align exactly, while floats remain limited by their precision and lack of commutative operations. Some of the major differences between these semantics and those of regular high level programming languages follow:
+
+\paragraph{Hilbert's choice} Simile allows a choice-assignment expression of the form $x :\in S$ following Hilbert's choice in set theory. This operation essentially means that a value may be non-deterministically chosen from $S$ and assigned to $x$. While simple in principle, this operator becomes tricky when $S$ is empty, since $x$ is just an unknown element of $S$. It is not \texttt{None} and may not even be properly undefined until we see the context in which it is used. This contrasts Python's \texttt{set.pop()}, where an element from \texttt{set} is always removed and returned, throwing a \texttt{KeyError} when empty.
+
+\paragraph{Optimistic short-circuiting booleans} Normally, boolean expressions in programming languages diverge slightly from mathematical theory through short circuiting optimizations. In a sentence, short circuiting happens when a programming language derives the value of an entire expression without resolving all of its terms. For example, $x \neq 0 \land \frac{y}{x} = 0$ is never undefined in most languages since short circuiting first checks the left term of the expression, and when false (that is, $x = 0$), skips the right term to evaluate the entire expression as false. Although useful shorthand in programming, in formal mathematics this expression is closer to evaluating \texttt{if $x \neq 0$ then $\frac{y}{x} = 0$ else false}. Swapping the evaluation order of this expression changes the behaviour of the program, since $\frac{y}{x} = 0$ could be undefined first when evaluating $\frac{y}{x} = 0 \land x \neq 0$ from left to right.
+
+Because Simile's optimization tricks revolve around manipulating boolean expressions within set comprehensions, we use optimistic short-circuiting, where evaluating an undefined clause does not immediately interrupt program execution. Instead, we keep evaluating expressions, and if a short-circuiting operator would have taken a non-undefined path, then we take on that value. In this way, $\frac{y}{x} = 0 \land x \neq 0$ and $x \neq 0 \land \frac{y}{x} = 0$ are always semantically consistent.
+
+\paragraph{Traits as first-class pragmas} Most languages supply a way to directly communicate with the compiler when the existing syntax is insufficient (generally for optimizations), but this syntax is often treated as a rarely-used surgical control outside the core language. Special syntax and magic functions are all to common in C and Haskell. But since all code is essentially a dialogue with the compiler, we believe it would make more sense to treat pragmas as a supportive pillar of the type system.
+
+In Simile, traits augment types and may alter low-level semantics but never high-level semantics foundational to the language. Programs will compile successfully without any traits so they are completely optional, but they can be used to give the compiler a gentle push in unblocking some built-in optimizations. Static analysis attempts to supply traits where reasonable. For example, we can automatically derive the $Literal = 0$ trait from the expression $x: int = 0$ because of constant assignment.
+
+Assigning a trait in Simile follows the below pattern. In this example, we state that the variable $x$ cannot take on a value below $-5$:
+\begin{lstlisting}
+x: int = 0
+    trait min = -5
+\end{lstlisting}
+Traits interact with types and other traits in interesting ways. The traditional constant folding compiler optimization can be expressed as an interaction between $Literal$ traits.
+
+\paragraph{Quantifiers}
+The language focuses on quantifications and comprehensions, so we carry all the expected forms with widely accepted set theory semantics: $\Set{x \in S}{P}{E}$. Unlike other high level languages, we support a variety of quantifiers as expressions: $\Forall{x \in S}{P}$, $\Sum{x \in S}{P}{E}$, $\Union{x \in S}{P}{E}$, $\Max{x \in S}{P}{E}$, etc. More notably, we provide two additional quantifier forms rarely seen in programming languages: a \texttt{fold} quantifier for collapsing a set of values down to a single value, and \texttt{iter}, a quantifier that allows for-loops to be written in an expression form (most valuable during the optimization process).
+
+All the quantifiers in Simile can be expressed with a fold. For example: $\Forall{x \in S}{P}$ is equivalent to $\Fold{p := true}{x \in S}{p \land P}$, and $\Sum{x \in S}{P}{E}$ is simply $\Fold{c := 0}{x \in S}{P}{c + E}$.
+
+Iter is the most flexible of the quantifiers, capable of expressing folds and comprehensions: $\Fold{acc := id}{x \in S}{P}{acc \oplus E}$ is $\Iter{x \in S}{acc := id}{acc}{\texttt{if } P: acc := acc \oplus E}$ and $\Set{x \in S}{P}{E}$ is $\Iter{x \in S}{s := \{\}}{s}{\texttt{if } P: s := s \cup {E}}$.
+
+
 % Review the semantic design of simile - how does semantic analysis work? How is it structured? alternatives considered?
 
 % Semantic decisions:
@@ -14,25 +49,21 @@
 % - quantifiers: generators, iter, fold, iter_and, iter_or
 % - optimization approach
 
-
-% TODO revise this old stuff
-A basic strategy to optimize set and relational expressions is:
-\begin{enumerate}
-  \item Normalize the expression as a set comprehensions
-  \item Simplify and reorganize conjuncts of the set comprehension body
-\end{enumerate}
-
-The TRS for this language primarily involves lowering collection data type expressions into pointwise boolean quantifications. Breaking down each operation into set builder notation enables a few key actions:
-\begin{itemize}
-  \item Quantifications over sets ($\Set{G}{P}{E}$) are naturally separated into generators ($G$), (non-generating) predicates ($P$), and expressions ($E$). For sets, at least one membership operator per top-level conjunction in $G$ will serve as a concrete element generator in generated code. Then, top level disjunctions will select one membership operation to act as a generator, relegating all others to the predicate level. For example, if the rewrite system observes an intersection of the form $\Set{x \in S \land x \in T}{x}$, the set construction operation must iterate over at least one of $S$ and $T$. Then, the other will act as a condition to check every iteration (becoming $\Set{x \in S}{x \in T}{x}$).
-  \item By definition of generators in quantification notation, operations in $G$ must be statements of the form $x \in S$, where $x$ is used in the ``element'' portion of the set construction. Statements like $x \notin T$ or checking a property $p(x)$ must act like conditions since they do not produce any iterable elements.
-  \item Any boolean expression for conditions may be rewritten as a combination of $\lnot, \lor$, and $\land$ expressions. Therefore, by converting all set notation down into boolean notation and then generating code based on set constructor booleans, we can accommodate any form of predicate function.
-\end{itemize}
-
 \subsubsection{Optimization}
 % High level ideas of the optimization, how its broken up, etc.
+The challenge with implementing high level semantics is not necessarily in the translation between concepts to machine code itself, but that there are so many viable (inefficient) solutions to weed out. Finding the right steps to lower an expression to efficient code largely depends on the heuristics of the compiler developers. In Simile, we use rewrite rules to put these heuristics down on paper in a style open to formalization.
+
+Simile's optimizer works in three phases:
+\begin{enumerate}
+  \item Normalize all expressions into a cohesive form. Generally, we try to place everything into quantification and comprehension expressions, inlining functions and taking simplifications based on traits (constant folding, for example). The goal is to flatten everything into expressions as much as possible to avoid dealing with imperative constructs; this lets us stay in the realm of set theory for as long as possible and avoids unnecessary intermediary allocations. Simile's semantics allow this phase to be extremely flexible. Quantification iterators may be swapped with other predicate conditions if detectable, for example: $\Set{x \in S}{x \in \{1\}}{x} \leadsto \Set{x \in \{1\}}{x \in S}{x}$. When a property of set is needed rather than the final set, we may choose to only compute that property. For example, $card(\Set{x \in S}{x + 1}) \leadsto \Sum{x \in S}{1}$. The inputs and outputs of this optimization phase are purely Simile, writable from source.
+  \item Use traits to derive the best concrete representations of data based on the abstract use. For example, a small, dense set of integers may be best represented by a bitset, whereas a many-to-many relation may require full bidirectional hashmaps or a hashset of tuples.
+  \item Lower operations repeatedly until we hit ``atomic'' calls for that concrete type. For example, the concrete atomic operation corresponding to an intersection of a bitset is a bitwise AND. Certain expressions may perform better with specific data types, for example: we would prefer hashsets use O(1) set membership operations much more than iterating over the set, while a dense array representation of a set may be better suited for iterating.
+\end{enumerate}
+
+Further details of Simile's optimizer will be held by the Specification sections below.
 
 \subsubsection{Experiments}
+We have gathered a combination of real-world scenarios where collection optimization may prove useful across algorithmically-intense benchmarks, data processing systems, and simulation systems. We test 3 implementations of Simile: an unoptimized compiler that produces Python, an optimized version of Python, and optimized Rust. The key idea is that Simile handles the high-level optimizations into a lower-level language, while the low-level language handles low-level optimizations into assembly % TODO make it happen
 % Experiments and examples we will run
 
 
