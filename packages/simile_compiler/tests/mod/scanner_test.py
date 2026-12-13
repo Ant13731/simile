@@ -424,20 +424,15 @@ def test_malformed_indentation(input_: str):
 
 
 def test_operator_prefix_without_exact_match_raises(monkeypatch):
-    import src.mod.pipeline.scanner.scanner as scanner_module
     from src.mod.pipeline.scanner import TokenType, scan, ScannerError
 
-    # Make "=<" a valid prefix (because "=<x" exists) but not a full token.
-    monkeypatch.setattr(
-        scanner_module,
-        "OPERATOR_TOKEN_TABLE",
-        {
-            "=": TokenType.EQUALS,
-            "=<x": TokenType.IMPLIES,
-        },
-    )
-
     with pytest.raises(ScannerError) as exc:
-        scan("=<")
+        scan(
+            "=<",
+            operator_table={
+                "=": TokenType.EQUALS,
+                "=<x": TokenType.IMPLIES,
+            },
+        )
 
     assert "Cannot find symbol =< in operator token table" in str(exc.value)

@@ -15,15 +15,15 @@ from src.mod.pipeline.printer.ast_ import ast_to_source, T, _ast_to_source
 def _(ast: SimrwRuleAST, indent: int) -> str:
     vars_in = _ast_to_source(ast.vars_in, indent + 2)
     if vars_in:
-        vars_in = T * (indent + 1) + f"vars_in:\n{T * (indent + 2)}" + vars_in
+        vars_in = T * (indent + 1) + f"vars_in:\n{T * (indent + 2)}" + vars_in + "\n"
     vars_out = _ast_to_source(ast.vars_out, indent + 2)
     if vars_out:
-        vars_out = T * (indent + 1) + f"vars_out:\n{T * (indent + 2)}" + vars_out
+        vars_out = T * (indent + 1) + f"vars_out:\n{T * (indent + 2)}" + vars_out + "\n"
     rewrite = _ast_to_source(ast.rewrite, indent + 2)
-    rewrite = T * (indent + 1) + f"rewrite:\n{T * (indent + 2)}" + rewrite
+    rewrite = T * (indent + 1) + f"rewrite:\n{T * (indent + 2)}" + rewrite + "\n"
     guards = _ast_to_source(ast.guards, indent + 2)
     if guards:
-        guards = T * (indent + 1) + f"when:\n{T * (indent + 2)}" + guards
+        guards = T * (indent + 1) + f"when:\n{T * (indent + 2)}" + guards + "\n"
     return f"rule {ast.name}:\n{vars_in}{vars_out}{rewrite}{guards}"
 
 

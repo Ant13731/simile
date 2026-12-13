@@ -94,12 +94,13 @@ rule composition_generator:
         in_ASTNode("QuantifierBody")
         loop_over_field_and_flatten_output("generators")
 
-rule union:
-    vars_in:
-        S: set[T1]
-        T: set[T1]
-    rewrite:
-        S \/ T ~> {(x in S | x) ` (x in T .: x not in S | x)}
+# FIXME
+# rule union:
+#     vars_in:
+#         S: set[T1]
+#         T: set[T1]
+#     rewrite:
+#         S \/ T ~> {(x in S | x) ` (x in T .: x not in S | x)}
 
 rule intersection:
     vars_in:

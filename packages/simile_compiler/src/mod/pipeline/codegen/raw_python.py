@@ -5,6 +5,7 @@ from typing import ClassVar
 from src.mod.data import ast_, types, traits
 from src.mod.data.symbol_table import SymbolTable
 from src.mod.pipeline.analysis import SemanticAnalysis
+from src.mod.pipeline.printer import ast_to_source
 
 from src.mod.data.simrw import RAW_PYTHON_SIMILE_LIBRARY_NAME
 
@@ -215,6 +216,11 @@ class Printer:
     def _(self, typ: types.TypeOfType) -> str:
         return f"type[{self.lower_type(typ.type_of)}]"
 
+    @lower_type.register
+    def _(self, typ: types.ProcedureType) -> str:
+        arg_types = ", ".join(list(map(self.lower_type, typ.arg_types.items)))
+        return f"Callable[[{arg_types}], {self.lower_type(typ.return_type)}]"
+
     #### PRINTING ####
     def i(self, indent: int) -> str:
         # indentation
@@ -226,7 +232,12 @@ class Printer:
 
     @singledispatchmethod
     def _print(self, ast: ast_.ASTNode, i: int) -> str:
-        raise NotImplementedError(f"Lowering not implemented for {type(ast)}")
+        raise NotImplementedError(f"Lowering not implemented for {type(ast)}: {ast_to_source(ast)}")
+
+    @_print.register
+    def _(self, ast: ast_.Identifier, i: int) -> str:
+        # Optimizer may introduce new identifiers that we want to keep naming consistent for
+        return f"{ast.name}"
 
     @_print.register
     def _(self, ast: ast_.Symbol, i: int) -> str:
@@ -417,10 +428,11 @@ class Printer:
     def _(self, ast: ast_.Start, i: int) -> str:
         main_body = self._print(ast.body, i + 1)
         return f"""
-from typing import Any
+from typing import Any, Callable
 
 from dataclasses import dataclass
 from collections import Counter
+
 import {SIMILE_LIBRARY_PATH} as {RAW_PYTHON_SIMILE_LIBRARY_NAME}
 
 def main():
@@ -451,7 +463,7 @@ if __name__ == "__main__":
     def _(self, ast: ast_.Fold, i: int) -> str:
         starting_identifier = self._print(ast.accumulator_init.target, i)
         starting_value = self._print(ast.accumulator_init.value, i)
-        generator_set = self._print(ast_.SetComprehension(ast.body))
+        generator_set = self._print(ast_.SetComprehension(ast.body), i)
         iterator_identifiers = self._print(self.extract_iterators(ast.body.generators), i)
         expr_lambda = f"lambda {starting_identifier}, {iterator_identifiers}: {self._print(ast.body.expr, i)}"
         return f"{RAW_PYTHON_SIMILE_LIBRARY_NAME}.fold({starting_value}, {generator_set}, {expr_lambda})"

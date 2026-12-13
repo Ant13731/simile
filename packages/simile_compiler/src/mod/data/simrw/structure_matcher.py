@@ -79,7 +79,7 @@ class StructureMatcher:
 
         if not isinstance(ast, list):
             return False
-        logger.debug(f"Matching against list: {against} with AST: {list(map(ast_to_source, ast))}")
+        logger.debug(f"Matching against list: {against} with AST: {list(map(lambda a: ast_to_source(a) if isinstance(a, ast_.ASTNode) else a, ast))}")
         if len(against) != len(ast):
             return False
         for against_item, ast_item in zip(against, ast):

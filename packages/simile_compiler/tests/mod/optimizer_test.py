@@ -77,6 +77,7 @@ test_ast_expected = ast_.Add(
 test_ast_rewrite_rule = SimrwRule(
     "double_addition",
     {"x": types.IntType()},
+    {},
     ast_.Add(
         ast_.Identifier("x"),
         ast_.Identifier("x"),

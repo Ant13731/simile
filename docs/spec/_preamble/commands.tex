@@ -107,27 +107,42 @@
 \pretocmd{\start@align}{\let\footnote\align@footnote}{}{}
 \makeatother
 
-% NOTE: BELOW FORMATTING WAS AI GENERATED
-% ================================================================ Simile token macros (work in text and math)
-\newcommand{\simkw}[1]{\ifmmode\text{\textbf{#1}}\else\textbf{#1}\fi}
-\newcommand{\simty}[1]{\ifmmode\textcolor{green!45!black}{\mathsf{#1}}\else\textcolor{green!45!black}{\textsf{#1}}\fi}
-\newcommand{\simtrait}[1]{\ifmmode\text{\textcolor{blue!55!black}{\textsf{#1}}}\else\textcolor{blue!55!black}{\textsf{#1}}\fi}
-\newcommand{\simexpr}[1]{$\displaystyle #1$}                % an expression inside text-mode content
-% trait lines inside a guard, as in:   x : set[T] / trait nonempty / trait min = 0
-\newcommand{\rwtrait}[1]{\quad\simkw{trait}\ \simtrait{#1}}
-\newcommand{\rwtraitv}[2]{\quad\simkw{trait}\ \simtrait{#1} = #2}
+% Simile code within latex
+\newcommand{\kw}[1]{\textbf{#1}} % keywords: for, if, etc.
+\newcommand{\ty}[1]{\textit{#1}} % types: set, int, etc.
+\newcommand{\sy}[1]{\text{#1}} % symbols/identifiers
+\newcommand{\op}[1]{\textsl{#1}} % non-procedure keywords: product, sum, max, min
 
-% One line of Simile code at nesting depth #1 (indentation = block structure, no end-markers).
-% Long lines wrap with a hanging indent one level deeper.
-\newlength{\simind}\setlength{\simind}{1.6em}
-\newcommand{\simline}[2]{\par\noindent
-  \hangindent=\dimexpr\simind*(#1+1)\relax \hangafter=1
-  \hspace*{\dimexpr\simind*#1\relax}#2\par}
-\newenvironment{simcode}{\begingroup\small\setlength{\parskip}{0.15ex}\medskip}{\medskip\endgroup}
+\newlength{\simindent}\setlength{\simindent}{1.6em}
+% TODO add a math mode for simlni so traits can work in judgement hypo commands
+\newcommand{\simlni}[2]{\par\noindent
+  \hangindent=\dimexpr\simindent*(#1+1)\relax \hangafter=1
+  \hspace*{\dimexpr\simindent*#1\relax}#2\par}
+\newcommand{\simln}[1]{\simlni{0}{#1}} % Do not use // after - this supplies its own newline (before and after)
+\newcommand{\simexpr}[1]{$\displaystyle #1$}
+
+\newcommand{\trait}[1]{\simlni{1}{\kw{trait} #1}} % trait statements
+
+
+% NOTE: BELOW FORMATTING WAS AI GENERATED
+% Simile text environment
+\newenvironment{simcode}{%
+  \ifmmode
+    \begin{array}[t]{@{}l@{}}
+  \else
+    \begingroup\small\setlength{\parskip}{0.15ex}\medskip
+  \fi%
+}{%
+  \ifmmode
+    \end{array}
+  \else
+    \medskip\endgroup
+  \fi%
+}
+
 
 % ================================================================ rewrite rules: stacked form only
 \newcommand{\rwto}{\mathrel{\leadsto}}
-\newcommand{\rwguardlabel}{\emph{Guards.}}
 \newlength{\rwstackind}\setlength{\rwstackind}{2em}   % indent of lhs and rhs
 \newcommand{\rwrulewidth}{0.5\linewidth}              % separator length
 \newcommand{\retype}[3]{#1 : #2 \rwto #3}             % guard:  s : set[T] ~> array[T]
@@ -147,7 +162,7 @@
   \begingroup\raggedright\leftskip=\rwstackind\relax\hangindent=1.5em\hangafter=1 #1\par\endgroup}
 
 % guards (one per line) and note, flush left
-\newcommand{\rwguardbox}[1]{\begin{tabular}[t]{@{}l@{\quad}l@{}}\footnotesize\rwguardlabel &
+\newcommand{\rwguardbox}[1]{\begin{tabular}[t]{@{}l@{\quad}l@{}}\footnotesize\emph{Guards.} &
       \footnotesize$\begin{array}[t]{@{}l@{}} #1 \end{array}$\end{tabular}}
 \newcommand{\rwfoot}[2]{%
   \ifblank{#1}{}{\par\vspace{1.2ex}\noindent\rwguardbox{#1}\par}%

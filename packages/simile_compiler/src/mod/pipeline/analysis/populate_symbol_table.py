@@ -91,7 +91,7 @@ def base_symbol_table(with_standard_library: bool) -> SymbolTable:
     if __base_symbol_table_stdlib:
         return deepcopy(__base_symbol_table_stdlib)
 
-    __base_symbol_table_stdlib = base_symbol_table(True)  # we add in the stdlib after geting the no_stdlib version
+    __base_symbol_table_stdlib = base_symbol_table(False)  # we add in the stdlib after geting the no_stdlib version
     # Add in the standard library - this should be all populated in the base scope, building on the base symb table in the no_stdlib call
     file_path = (STANDARD_LIBRARY_FOLDER / "standard_library.sim").resolve()
     standard_library_import = ast_.Import(file_path, [], ast_.ImportOperator.ALL_NAMES)
