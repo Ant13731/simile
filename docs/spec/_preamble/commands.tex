@@ -68,10 +68,15 @@
 \makeatother
 
 \makeatletter
-\newcommand{\Iter}[3]{%
+\newcommand{\Iter}[2]{%
+  \@ifnextchar\bgroup
+    {\Iter@three{#1}{#2}}
+    {\texttt{iter } #1 \mid #2}%
+}
+\newcommand{\Iter@three}[3]{%
   \@ifnextchar\bgroup
     {\Iter@four{#1}{#2}{#3}}
-    {\texttt{iter } #1 : #2 \mid #3}%
+    {\texttt{iter } #1 \rightarrow #2 \mid #3}%
 }
 \newcommand{\Iter@four}[4]{%
   \texttt{iter } #1 : #2 \rightarrow #3 \mid #4%
@@ -114,74 +119,243 @@
 \newcommand{\op}[1]{\textsl{#1}} % non-procedure keywords: product, sum, max, min
 
 \newlength{\simindent}\setlength{\simindent}{1.6em}
-% TODO add a math mode for simlni so traits can work in judgement hypo commands
 \newcommand{\simlni}[2]{\par\noindent
   \hangindent=\dimexpr\simindent*(#1+1)\relax \hangafter=1
   \hspace*{\dimexpr\simindent*#1\relax}#2\par}
-\newcommand{\simln}[1]{\simlni{0}{#1}} % Do not use // after - this supplies its own newline (before and after)
+\newcommand{\simln}[1]{\simlni{0}{#1}} % Do not use "//" after - this supplies its own newline (before and after)
 \newcommand{\simexpr}[1]{$\displaystyle #1$}
 
-\newcommand{\trait}[1]{\simlni{1}{\kw{trait} #1}} % trait statements
 
-
-% NOTE: BELOW FORMATTING WAS AI GENERATED
-% Simile text environment
-\newenvironment{simcode}{%
-  \ifmmode
-    \begin{array}[t]{@{}l@{}}
-  \else
-    \begingroup\small\setlength{\parskip}{0.15ex}\medskip
-  \fi%
-}{%
-  \ifmmode
-    \end{array}
-  \else
-    \medskip\endgroup
-  \fi%
-}
+% % NOTE: BELOW FORMATTING WAS AI GENERATED
+% % Simile text environment
+% \newenvironment{simcode}{%
+%   \ifmmode
+%     \begin{array}[t]{@{}l@{}}
+%   \else
+%     \begingroup\small\setlength{\parskip}{0.15ex}\medskip
+%   \fi%
+% }{%
+%   \ifmmode
+%     \end{array}
+%   \else
+%     \medskip\endgroup
+%   \fi%
+% }
 
 
 % ================================================================ rewrite rules: stacked form only
+% \newcommand{\rwto}{\mathrel{\leadsto}}
+% \newlength{\rwstackind}\setlength{\rwstackind}{2em}   % indent of lhs and rhs
+% \newcommand{\rwrulewidth}{0.5\linewidth}              % separator length
+% \newcommand{\retype}[3]{#1 : #2 \rwto #3}             % guard:  s : set[T] ~> array[T]
+% \newlength{\rwwn}
+
+% % LH, with the name flush right on the same line (first line of lhs is shortened to make room)
+% \newcommand{\rwlhs}[2]{%
+%   \settowidth{\rwwn}{\textsc{#1}}%
+%   \begingroup\raggedright\noindent
+%   \parshape=2 \rwstackind \dimexpr\linewidth-\rwstackind-\rwwn-1em\relax
+%               \dimexpr\rwstackind+1.5em\relax \dimexpr\linewidth-\rwstackind-1.5em\relax
+%   \rlap{\kern\dimexpr\linewidth-\rwstackind-\rwwn\relax\textsc{#1}}#2\par\endgroup}
+
+% %   ~>
+% %       RH
+% \newcommand{\rwrhs}[1]{\vspace{0.5ex}\noindent$\rwto$\par\vspace{0.5ex}%
+%   \begingroup\raggedright\leftskip=\rwstackind\relax\hangindent=1.5em\hangafter=1 #1\par\endgroup}
+
+% % guards (one per line) and note, flush left
+% \newcommand{\rwguardbox}[1]{\begin{tabular}[t]{@{}l@{\quad}l@{}}\footnotesize\emph{Guards.} &
+%       \footnotesize$\begin{array}[t]{@{}l@{}} #1 \end{array}$\end{tabular}}
+% \newcommand{\rwfoot}[2]{%
+%   \ifblank{#1}{}{\par\vspace{1.2ex}\noindent\rwguardbox{#1}\par}%
+%   \ifblank{#2}{}{\par\vspace{0.4ex}\noindent{\footnotesize\emph{Note.} #2}\par}}
+
+% % separator between consecutive rules (not before the first); \setcounter{rwn}{0} resets it
+% \newif\ifrwhairline \rwhairlinetrue
+% \newcounter{rwn}
+% \newcommand{\rwbreak}{%
+%   \ifnum\value{rwn}>0
+%     \par\vspace{2.4ex}%
+%     \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
+%     \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
+%   \fi
+%   \stepcounter{rwn}}
+
+% % \rewrite{Name}{guards, rows separated by \\}{lhs}{rhs}{note}
+% % lhs and rhs are text-mode content: \simexpr{math} for an expression, \simline rows for code
+% \newcommand{\rewrite}[5]{%
+%   \rwbreak\noindent\begin{minipage}{\linewidth}
+%     \rwlhs{#1}{#3}\rwrhs{#4}\rwfoot{#2}{#5}
+%   \end{minipage}\par}
+
+
+
+
+% ---------------------------------------------------------------- simile blocks in any mode
+% \simbox[w]{lines}: always a top-aligned box of width w (default \linewidth)
+\newcommand{\simbox}[2][\linewidth]{%
+  \begin{minipage}[t]{#1}\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}#2\end{minipage}}
+
+% Natural width of a block: run the lines once with \simlni replaced by a measuring version
+% that records the widest (indent + content), then cap at \linewidth.
+\makeatletter
+\newlength{\simmaxw}
+\newsavebox{\simmeasbox}
+\newcommand{\simlni@measure}[2]{%
+  \sbox{\simmeasbox}{\hspace*{\dimexpr\simindent*#1\relax}#2}%
+  \ifdim\wd\simmeasbox>\simmaxw \global\simmaxw=\wd\simmeasbox \fi}
+\newcommand{\simnatwidth}[1]{%
+  \global\simmaxw=0pt
+  \setbox\z@\vbox{\let\simlni\simlni@measure #1}%
+  \ifdim\simmaxw>\linewidth \global\simmaxw=\linewidth \fi}
+\makeatother
+
+% \simblock{lines}    : in math mode a box exactly as wide as its widest line; in text mode just the lines
+% \simblock[w]{lines} : same, but with an explicit width
+% Use like:
+%   \simblock{%
+%     \simlni{0}{\kw{let} \sy{x} := \simexpr{e_1}}
+%     \simlni{0}{\simexpr{e_2[x]}}%
+%   }
+\newcommand{\simblock}[2][]{%
+  \ifmmode
+    \ifblank{#1}
+      {\simnatwidth{#2}\simbox[\dimexpr\simmaxw+0.5pt\relax]{#2}}
+      {\simbox[#1]{#2}}%
+  \else
+    #2%
+  \fi}
+
+% ---------------------------------------------------------------- rewrite rules
 \newcommand{\rwto}{\mathrel{\leadsto}}
-\newlength{\rwstackind}\setlength{\rwstackind}{2em}   % indent of lhs and rhs
-\newcommand{\rwrulewidth}{0.5\linewidth}              % separator length
-\newcommand{\retype}[3]{#1 : #2 \rwto #3}             % guard:  s : set[T] ~> array[T]
-\newlength{\rwwn}
+\newlength{\rwstackind}\setlength{\rwstackind}{2em}       % indent of lhs / rhs
+\newlength{\rwlabelwidth}\setlength{\rwlabelwidth}{5em}   % width of "Vars in." etc.
+\newcommand{\rwrulewidth}{0.5\linewidth}                  % hairline between rules
+% \rwwidth: empty = automatic (full line in text mode, shrink-to-fit in math mode);
+%           otherwise a length, e.g. \renewcommand{\rwwidth}{20em}
+\newcommand{\rwwidth}{}
+\newlength{\rwboxw}   % width actually used for the current rule
+\newlength{\rwmax}    % widest section, while measuring
+\newlength{\rwwn}     % natural width of the name
 
-% LH, with the name flush right on the same line (first line of lhs is shortened to make room)
 \newcommand{\rwlhs}[2]{%
-  \settowidth{\rwwn}{\textsc{#1}}%
-  \begingroup\raggedright\noindent
-  \parshape=2 \rwstackind \dimexpr\linewidth-\rwstackind-\rwwn-1em\relax
-              \dimexpr\rwstackind+1.5em\relax \dimexpr\linewidth-\rwstackind-1.5em\relax
-  \rlap{\kern\dimexpr\linewidth-\rwstackind-\rwwn\relax\textsc{#1}}#2\par\endgroup}
+  \settowidth{\rwwn}{\textsc{#1}}\addtolength{\rwwn}{1pt}%
+  \par\noindent\hspace*{\rwstackind}%
+  \simbox[\dimexpr\linewidth-\rwstackind-\rwwn-1em\relax]{#2}%
+  \hfill
+  \simbox[\rwwn]{\textsc{#1}}\par}
 
-%   ~>
-%       RH
-\newcommand{\rwrhs}[1]{\vspace{0.5ex}\noindent$\rwto$\par\vspace{0.5ex}%
-  \begingroup\raggedright\leftskip=\rwstackind\relax\hangindent=1.5em\hangafter=1 #1\par\endgroup}
+\newcommand{\rwblock}[1]{%
+  \par\noindent\hspace*{\rwstackind}%
+  \simbox[\dimexpr\linewidth-\rwstackind\relax]{#1}\par}
 
-% guards (one per line) and note, flush left
-\newcommand{\rwguardbox}[1]{\begin{tabular}[t]{@{}l@{\quad}l@{}}\footnotesize\emph{Guards.} &
-      \footnotesize$\begin{array}[t]{@{}l@{}} #1 \end{array}$\end{tabular}}
-\newcommand{\rwfoot}[2]{%
-  \ifblank{#1}{}{\par\vspace{1.2ex}\noindent\rwguardbox{#1}\par}%
-  \ifblank{#2}{}{\par\vspace{0.4ex}\noindent{\footnotesize\emph{Note.} #2}\par}}
+\newcommand{\rwarrow}{\par\nopagebreak\vspace{0.5ex}\noindent$\rwto$\par\nopagebreak\vspace{0.5ex}}
 
-% separator between consecutive rules (not before the first); \setcounter{rwn}{0} resets it
+\newcommand{\rwfield}[2]{%
+  \ifblank{#2}{}{%
+    \par\vspace{0.8ex}\noindent
+    \simbox[\rwlabelwidth]{\footnotesize\emph{#1}}%
+    \simbox[\dimexpr\linewidth-\rwlabelwidth\relax]{\footnotesize #2}%
+    \par}}
+
 \newif\ifrwhairline \rwhairlinetrue
 \newcounter{rwn}
 \newcommand{\rwbreak}{%
-  \ifnum\value{rwn}>0
-    \par\vspace{2.4ex}%
-    \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
-    \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
+  \ifmmode\else
+    \ifnum\value{rwn}>0
+      \par\vspace{2.4ex}%
+      \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
+      \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
+    \fi
   \fi
   \stepcounter{rwn}}
 
-% \rewrite{Name}{guards, rows separated by \\}{lhs}{rhs}{note}
-% lhs and rhs are text-mode content: \simexpr{math} for an expression, \simline rows for code
-\newcommand{\rewrite}[5]{%
-  \rwbreak\noindent\begin{minipage}{\linewidth}
-    \rwlhs{#1}{#3}\rwrhs{#4}\rwfoot{#2}{#5}
-  \end{minipage}\par}
+% ---- automatic width: the widest of (name + lhs), rhs and the footer fields
+\newcommand{\rwacc}[1]{\ifdim#1>\rwmax \global\rwmax=#1 \fi}
+\newcommand{\rwautofield}[1]{%
+  \ifblank{#1}{}{\setbox2\hbox{\footnotesize\simnatwidth{#1}}\rwacc{\dimexpr\rwlabelwidth+\simmaxw\relax}}}
+\newcommand{\rwautowidth}[6]{%
+  \settowidth{\rwwn}{\textsc{#1}}\addtolength{\rwwn}{1pt}%
+  \simnatwidth{#2}\global\rwmax=\dimexpr\rwstackind+\simmaxw+\rwwn+1em\relax
+  \simnatwidth{#3}\rwacc{\dimexpr\rwstackind+\simmaxw\relax}%
+  \rwautofield{#4}\rwautofield{#5}\rwautofield{#6}%
+  \global\rwmax=\dimexpr\rwmax+1pt\relax
+  \ifdim\rwmax>\linewidth \global\rwmax=\linewidth \fi
+  \setlength{\rwboxw}{\rwmax}}
+
+% \rewrite{Name}{lhs}{rhs}{vars in}{vars out}{guards}
+\newcommand{\rewrite}[6]{%
+  \rwbreak
+  \ifdefempty{\rwwidth}
+    {\ifmmode\rwautowidth{#1}{#2}{#3}{#4}{#5}{#6}\else\setlength{\rwboxw}{\linewidth}\fi}
+    {\setlength{\rwboxw}{\rwwidth}}%
+  \ifmmode\else\par\noindent\fi
+  \begin{minipage}{\rwboxw}%
+    \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+    \rwlhs{#1}{#2}%
+    \rwarrow
+    \rwblock{#3}%
+    \rwfield{Vars in.}{#4}%
+    \rwfield{Vars out.}{#5}%
+    \rwfield{Guards.}{#6}%
+  \end{minipage}%
+  \ifmmode\else\par\fi}
+
+% \newcommand{\rwto}{\mathrel{\leadsto}}
+% \newlength{\rwstackind}\setlength{\rwstackind}{2em}       % indent of lhs / rhs
+% \newlength{\rwlabelwidth}\setlength{\rwlabelwidth}{5em}   % width of "Vars in." etc.
+% \newcommand{\rwrulewidth}{0.5\linewidth}                  % hairline between rules
+% \newcommand{\rwwidth}{\linewidth}                         % total width of a rule (override locally in math)
+
+% % lhs block with the name flush right, top-aligned with the lhs's first line
+% \newlength{\rwwn}
+% \newcommand{\rwlhs}[2]{%
+%   \settowidth{\rwwn}{\textsc{#1}}\addtolength{\rwwn}{1pt}%
+%   \par\noindent\hspace*{\rwstackind}%
+%   \simbox[\dimexpr\linewidth-\rwstackind-\rwwn-1em\relax]{#2}%
+%   \hfill
+%   \simbox[\rwwn]{\textsc{#1}}\par}
+
+% % an indented block of simile lines (lhs / rhs)
+% \newcommand{\rwblock}[1]{%
+%   \par\noindent\hspace*{\rwstackind}%
+%   \simbox[\dimexpr\linewidth-\rwstackind\relax]{#1}\par}
+
+% % ~>
+% \newcommand{\rwarrow}{\par\nopagebreak\vspace{0.5ex}\noindent$\rwto$\par\nopagebreak\vspace{0.5ex}}
+
+% % labelled footer field; omitted entirely when its content is blank
+% \newcommand{\rwfield}[2]{%
+%   \ifblank{#2}{}{%
+%     \par\vspace{0.8ex}\noindent
+%     \simbox[\rwlabelwidth]{\footnotesize\emph{#1}}%
+%     \simbox[\dimexpr\linewidth-\rwlabelwidth\relax]{\footnotesize #2}%
+%     \par}}
+
+% % separator between consecutive rules (text mode only; \setcounter{rwn}{0} resets)
+% \newif\ifrwhairline \rwhairlinetrue
+% \newcounter{rwn}
+% \newcommand{\rwbreak}{%
+%   \ifmmode\else
+%     \ifnum\value{rwn}>0
+%       \par\vspace{2.4ex}%
+%       \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
+%       \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
+%     \fi
+%   \fi
+%   \stepcounter{rwn}}
+
+% % \rewrite{Name}{lhs}{rhs}{vars in}{vars out}{guards}
+% \newcommand{\rewrite}[6]{%
+%   \rwbreak
+%   \ifmmode\else\par\noindent\fi
+%   \begin{minipage}{\rwwidth}%
+%     \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+%     \rwlhs{#1}{#2}%
+%     \rwarrow
+%     \rwblock{#3}%
+%     \rwfield{Vars in.}{#4}%
+%     \rwfield{Vars out.}{#5}%
+%     \rwfield{Guards.}{#6}%
+%   \end{minipage}%
+%   \ifmmode\else\par\fi}

@@ -8,7 +8,15 @@ from src.mod.data.simrw import (
     Guards,
 )
 from src.mod.pipeline.printer.type_ import type_to_source
-from src.mod.pipeline.printer.ast_ import ast_to_source, T, _ast_to_source
+from src.mod.pipeline.printer.ast_ import (
+    ast_to_source,
+    T,
+    _ast_to_source,
+    ast_to_latex_source,
+    _ast_to_latex_source,
+    simlni,
+    simlnistart,
+)
 
 
 @_ast_to_source.register
@@ -44,6 +52,32 @@ def _(ast: Vars, indent: int) -> str:
 @_ast_to_source.register
 def _(ast: Guards, indent: int) -> str:
     return _ast_to_source(ast_.Statements(ast.items), indent)
+
+
+def _section(body: str) -> str:
+    body = body.strip("\n")
+    return f"{{%\n{body}%\n}}" if body else "{}"
+
+
+@_ast_to_latex_source.register
+def _(ast: SimrwRuleAST, indent: int) -> str:
+    lh = _ast_to_latex_source(ast.rewrite.left, indent + 2)
+    rh = _ast_to_latex_source(ast.rewrite.right, indent + 2)
+    vars_in = "".join(_ast_to_latex_source(ast.vars_in, indent))
+    vars_out = "".join(_ast_to_latex_source(ast.vars_out, indent))
+    guards = "".join(_ast_to_latex_source(ast.guards, indent))
+
+    return f"\\rewrite{{{ast.name}}}" + f"{_section(lh)}{_section(rh)}" + f"{_section(vars_in)}{_section(vars_out)}{_section(guards)}"
+
+
+@_ast_to_latex_source.register
+def _(ast: Vars, indent: int) -> str:
+    return _ast_to_latex_source(ast_.Statements([*ast.items]), indent)
+
+
+@_ast_to_latex_source.register
+def _(ast: Guards, indent: int) -> str:
+    return _ast_to_latex_source(ast_.Statements(ast.items), indent)
 
 
 def simrw_to_source(rewrite_rule: SimrwRule) -> str:

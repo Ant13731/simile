@@ -110,6 +110,60 @@ class BinaryOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            BinaryOperator.IMPLIES: "\\implies",
+            BinaryOperator.EQUIVALENT: "\\equiv",
+            BinaryOperator.NOT_EQUIVALENT: "\\not\\equiv",
+            #: ,
+            BinaryOperator.ADD: "+",
+            BinaryOperator.SUBTRACT: "-",
+            BinaryOperator.MULTIPLY: "*",
+            BinaryOperator.DIVIDE: "/",
+            BinaryOperator.INT_DIVIDE: f"\\op{{div}}",
+            BinaryOperator.MODULO: f"\\op{{mod}}",
+            BinaryOperator.EXPONENT: "^",
+            #: ,
+            BinaryOperator.LESS_THAN: "<",
+            BinaryOperator.LESS_THAN_OR_EQUAL: "\\leq",
+            BinaryOperator.GREATER_THAN: ">",
+            BinaryOperator.GREATER_THAN_OR_EQUAL: "\\geq",
+            #: ,
+            BinaryOperator.EQUAL: "=",
+            BinaryOperator.NOT_EQUAL: "\neq",
+            BinaryOperator.IS: "\\op{{is}}",
+            BinaryOperator.IS_NOT: "\\op{{is\\ not}}",
+            #: ,
+            BinaryOperator.IN: "\\in",
+            BinaryOperator.NOT_IN: "\\not\\in",
+            BinaryOperator.UNION: "\\cup",
+            BinaryOperator.INTERSECTION: "\\cap",
+            BinaryOperator.DIFFERENCE: "\\setminus",
+            #: ,
+            BinaryOperator.SUBSET: "\\subset",
+            BinaryOperator.SUBSET_EQ: "\\subseteq",
+            BinaryOperator.SUPERSET: "\\supset",
+            BinaryOperator.SUPERSET_EQ: "\\supseteq",
+            BinaryOperator.NOT_SUBSET: "\\not\\subset",
+            BinaryOperator.NOT_SUBSET_EQ: "\\not\\subseteq",
+            BinaryOperator.NOT_SUPERSET: "\\not\\supset",
+            BinaryOperator.NOT_SUPERSET_EQ: "\\not\\supseteq",
+            #: ,
+            BinaryOperator.MAPLET: "\\mapsto",
+            BinaryOperator.RELATION_OVERRIDING: "\\oplus",
+            BinaryOperator.COMPOSITION: "\\circ",
+            BinaryOperator.CARTESIAN_PRODUCT: "\\times",
+            BinaryOperator.UPTO: "\\upto",
+            #: ,
+            BinaryOperator.DOMAIN_SUBTRACTION: "\\domsub",
+            BinaryOperator.DOMAIN_RESTRICTION: "\\domres",
+            BinaryOperator.RANGE_SUBTRACTION: "\\ransub",
+            BinaryOperator.RANGE_RESTRICTION: "\\ranres",
+            #: ,
+            BinaryOperator.CONCAT: "\\concat",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
 
 class RelationOperator(Enum):
     """All relation type binary operators in Simile."""
@@ -142,6 +196,22 @@ class RelationOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            RelationOperator.RELATION: "\\rel",
+            RelationOperator.TOTAL_RELATION: "\\trel",
+            RelationOperator.SURJECTIVE_RELATION: "\\srel",
+            RelationOperator.TOTAL_SURJECTIVE_RELATION: "\\strel",
+            RelationOperator.PARTIAL_FUNCTION: "\\pfun",
+            RelationOperator.TOTAL_FUNCTION: "\\tfun",
+            RelationOperator.PARTIAL_INJECTION: "\\pinj",
+            RelationOperator.TOTAL_INJECTION: "\\tinj",
+            RelationOperator.PARTIAL_SURJECTION: "\\psur",
+            RelationOperator.TOTAL_SURJECTION: "\\tsur",
+            RelationOperator.BIJECTION: "\\tbij",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
 
 class UnaryOperator(Enum):
     """All unary operators in Simile."""
@@ -162,6 +232,16 @@ class UnaryOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            UnaryOperator.NOT: "\\lnot",
+            UnaryOperator.NEGATIVE: "-",
+            # UnaryOperator.POWERSET: "ℙ",
+            # UnaryOperator.NONEMPTY_POWERSET: "ℙ₁",
+            UnaryOperator.INVERSE: f"^{{-1}}",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
 
 class ListOperator(Enum):
     """And/Or operators"""
@@ -173,6 +253,13 @@ class ListOperator(Enum):
         pretty_print_lookup = {
             ListOperator.AND: "∧",
             ListOperator.OR: "∨",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            ListOperator.AND: "\\land",
+            ListOperator.OR: "\\lor",
         }
         return pretty_print_lookup.get(self, self.name)
 
@@ -249,6 +336,23 @@ class QuantifierOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            QuantifierOperator.FORALL: "\\Forall",
+            QuantifierOperator.EXISTS: "\\Exists",
+            QuantifierOperator.UNION_ALL: "\\Union",
+            QuantifierOperator.INTERSECTION_ALL: "\\Inter",
+            QuantifierOperator.SUM: "\\Sum",
+            QuantifierOperator.PRODUCT: "\\Product",
+            QuantifierOperator.SEQUENCE: "\\List",
+            QuantifierOperator.SET: "\\Set",
+            QuantifierOperator.RELATION: "\\Set",
+            QuantifierOperator.BAG: "\\Bag",
+            QuantifierOperator.MAX: "\\Max",
+            QuantifierOperator.MIN: "\\Min",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
 
 class ControlFlowOperator(Enum):
     """Control flow operators in Simile."""
@@ -265,6 +369,14 @@ class ControlFlowOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
+    def to_latex_source(self) -> str:
+        pretty_print_lookup = {
+            ControlFlowOperator.BREAK: "\\kw{{break}}",
+            ControlFlowOperator.CONTINUE: "\\kw{{continue}}",
+            ControlFlowOperator.SKIP: "\\kw{{skip}}",
+        }
+        return pretty_print_lookup.get(self, self.name)
+
 
 class CollectionOperator(Enum):
     """Collection operators in Simile."""
@@ -278,6 +390,10 @@ class CollectionOperator(Enum):
     def to_source(self) -> str:
         quantifier_op_version = QuantifierOperator.from_collection_operator(self)
         return quantifier_op_version.to_source() if quantifier_op_version else self.name
+
+    def to_latex_source(self) -> str:
+        quantifier_op_version = QuantifierOperator.from_collection_operator(self)
+        return quantifier_op_version.to_latex_source() if quantifier_op_version else self.name
 
     @classmethod
     def from_quantifier_operator(cls, other: QuantifierOperator) -> CollectionOperator | None:
