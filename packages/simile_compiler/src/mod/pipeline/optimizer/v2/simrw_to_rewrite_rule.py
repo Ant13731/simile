@@ -38,6 +38,7 @@ def convert_simrw_to_rewrite_rules(rewrite_rule_asts: list[SimrwRuleAST]) -> lis
             rewrite_left=rewrite_rule_ast.rewrite.left,
             rewrite_right=rewrite_right,
             guards=guard_conditions,
+            _raw_ast=rewrite_rule_ast,
         )
         rewrite_rules.append(rewrite_rule)
     return rewrite_rules

@@ -51,6 +51,9 @@ class RewriteRule:
         RewriteRule.rewrite_var_counter += 1
         return f"simrw_var_{RewriteRule.rewrite_var_counter}"
 
+    def to_latex(self) -> str:
+        raise NotImplementedError(f"RewriteRule to latex not implemented for {type(self)}")
+
 
 @dataclass
 class SimrwRule(RewriteRule):
@@ -65,6 +68,8 @@ class SimrwRule(RewriteRule):
     rewrite_right: ast_.ASTNode | None
     # These should be guarding functions that accept vars_
     guards: list[GuardCondition]
+
+    _raw_ast: ast_.ASTNode
 
     def name(self) -> str:
         return self._name
@@ -114,3 +119,8 @@ class SimrwRule(RewriteRule):
             replacement_ast = replacement_ast.find_and_replace(ast_.Identifier(name), matched_ast)
         logger.info(f"Rewrite rule {self.name()} applied successfully")
         return replacement_ast
+
+    def to_latex(self) -> str:
+        from src.mod.pipeline.printer.ast_ import ast_to_latex_source
+
+        return ast_to_latex_source(self._raw_ast)

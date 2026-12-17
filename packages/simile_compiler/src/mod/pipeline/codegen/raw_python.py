@@ -1,15 +1,16 @@
 from dataclasses import dataclass
 from functools import singledispatchmethod
 from typing import ClassVar
+from loguru import logger
 
 from src.mod.data import ast_, types, traits
 from src.mod.data.symbol_table import SymbolTable
-from src.mod.pipeline.analysis import SemanticAnalysis
+from src.mod.pipeline.analysis import SemanticAnalysis, base_symbol_table
 from src.mod.pipeline.printer import ast_to_source
 
 from src.mod.data.simrw import RAW_PYTHON_SIMILE_LIBRARY_NAME
 
-SIMILE_LIBRARY_PATH = "simile_compiler.src.mod.pipeline.codegen.simile_python_raw_library"
+SIMILE_LIBRARY_PATH = "src.mod.pipeline.codegen.simile_python_raw_library"
 
 
 class CodegenError(Exception):
@@ -74,13 +75,35 @@ class BuiltinOperations:
         ast_.BinaryOperator.RANGE_RESTRICTION: "range_restriction",
         #
         ast_.BinaryOperator.CONCAT: "concat",
+        #
+        #
+        #
+        "exists": "exists",
     }
 
     @classmethod
-    def lookup(cls, op_type: ast_.Operators) -> str:
-        if op_type in cls.lib_lookup:
-            return f"{RAW_PYTHON_SIMILE_LIBRARY_NAME}.{cls.lib_lookup[op_type]}"
-        raise NotImplementedError(f"Builtin function not implemented for {op_type}")
+    def lookup(cls, val: ast_.Operators | ast_.Symbol | ast_.Identifier) -> str:
+        if isinstance(val, ast_.Operators):
+            if val in cls.lib_lookup:
+                return f"{RAW_PYTHON_SIMILE_LIBRARY_NAME}.{cls.lib_lookup[val]}"
+            raise NotImplementedError(f"Builtin function not implemented for operator {val}")
+        logger.error(f"FOUND ittttt: {val}")
+
+        base_symb_table = base_symbol_table(True)
+        if isinstance(val, ast_.Identifier):
+            lookup_symb_table_entry = base_symb_table.lookup_identifier(val.name)
+            logger.error(f"FOUND itttt: {lookup_symb_table_entry.name}")
+        elif isinstance(val, ast_.Symbol):
+            lookup_symb_table_entry = val.symbol_table_entry
+            logger.error(f"FOUND ittt: {lookup_symb_table_entry.name}")
+        else:
+            raise NotImplementedError(f"Builtin function not implemented for {val} (not an identifier or symbol)")
+
+        logger.error(f"FOUND itt: {lookup_symb_table_entry.name}")
+        if lookup_symb_table_entry.name in cls.lib_lookup:
+            logger.error(f"FOUND it: {lookup_symb_table_entry.name}")
+            return f"{RAW_PYTHON_SIMILE_LIBRARY_NAME}.{cls.lib_lookup[lookup_symb_table_entry.name]}"
+        raise NotImplementedError(f"Builtin function not implemented for {val}")
 
 
 # @dataclass
@@ -237,10 +260,20 @@ class Printer:
     @_print.register
     def _(self, ast: ast_.Identifier, i: int) -> str:
         # Optimizer may introduce new identifiers that we want to keep naming consistent for
+        try:
+            return BuiltinOperations.lookup(ast)
+        except:
+            pass
         return f"{ast.name}"
 
     @_print.register
     def _(self, ast: ast_.Symbol, i: int) -> str:
+        logger.error(f"Working symb {ast}")
+        try:
+            return BuiltinOperations.lookup(ast)
+        except Exception as e:
+            logger.warning(f"Lookup exception {e}")
+            pass
         return f"{ast.symbol_table_entry.name}_{ast.symbol_table_entry.scope}_{ast.symbol_table_entry.id_}"
 
     @_print.register
@@ -363,6 +396,7 @@ class Printer:
 
     @_print.register
     def _(self, ast: ast_.Call, i: int) -> str:
+        # TODO what about relational function call?
         args = [self._print(arg, i) for arg in ast.args]
         return f"{self._print(ast.target, i)}({', '.join(args)})"
 
@@ -370,7 +404,8 @@ class Printer:
     def _(self, ast: ast_.TypedName, i: int) -> str:
         name = self._print(ast.name, i)
         typ = self._print(ast.type_, i)
-        return f"{name}: {typ}"
+        return name
+        # return f"{name}: {typ}"
 
     @_print.register
     def _(self, ast: ast_.Image, i: int) -> str:
@@ -380,8 +415,17 @@ class Printer:
 
     @_print.register
     def _(self, ast: ast_.Assignment, i: int) -> str:
+        # Ignore type assignments
+        if isinstance(ast.target, ast_.TypedName) and not isinstance(ast.target.type_, ast_.None_):
+            if isinstance(ast.target.type_.type_, ast_.Symbol) and ast.target.type_.type_.symbol_table_entry.name == "type":
+                return ""
+            if isinstance(ast.target.type_.type_, ast_.Identifier) and ast.target.type_.type_.name == "type":
+                return ""
+
         target = self._print(ast.target, i)
         value = self._print(ast.value, i)
+        if ast.choice_assignment:
+            return f"{self.i(i)}{target} = next(iter({value}))"
         return f"{self.i(i)}{target} = {value}"
 
     @_print.register
