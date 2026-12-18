@@ -12,6 +12,8 @@ from src.mod.pipeline.printer.ast_ import (
     ast_to_source,
     T,
     _ast_to_source,
+)
+from src.mod.pipeline.printer.ast_latex import (
     ast_to_latex_source,
     _ast_to_latex_source,
     simlni,
@@ -61,8 +63,8 @@ def _section(body: str) -> str:
 
 @_ast_to_latex_source.register
 def _(ast: SimrwRuleAST, indent: int) -> str:
-    lh = _ast_to_latex_source(ast.rewrite.left, indent + 2)
-    rh = _ast_to_latex_source(ast.rewrite.right, indent + 2)
+    lh = _ast_to_latex_source(ast.rewrite.left, indent)
+    rh = _ast_to_latex_source(ast.rewrite.right, indent)
     vars_in = "".join(_ast_to_latex_source(ast.vars_in, indent))
     vars_out = "".join(_ast_to_latex_source(ast.vars_out, indent))
     guards = "".join(_ast_to_latex_source(ast.guards, indent))

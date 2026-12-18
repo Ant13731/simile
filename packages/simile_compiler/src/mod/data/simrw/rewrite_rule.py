@@ -121,6 +121,6 @@ class SimrwRule(RewriteRule):
         return replacement_ast
 
     def to_latex(self) -> str:
-        from src.mod.pipeline.printer.ast_ import ast_to_latex_source
+        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source
 
         return ast_to_latex_source(self._raw_ast)

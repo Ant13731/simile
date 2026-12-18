@@ -32,3 +32,36 @@ class QuantifierLoweringRewriteRule(RewriteRule):
                 [ast_.SetComprehension(ast.body)],
             )
         return None
+
+    def to_latex(self) -> str:
+        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni
+
+        quantifier_body = ast_.QuantifierBody(
+            [
+                ast_.Generator(
+                    ast_.Identifier("x"),
+                    ast_.Identifier("S"),
+                    ast_.True_(),
+                ),
+            ],
+            ast_.Identifier("x"),
+        )
+
+        ret = ""
+        for op in self.quantification_op_lookup.keys():
+            lh_ast = ast_.Quantifier3(
+                quantifier_body,
+                op,
+            )
+            rh_ast = ast_.Call(
+                ast_.Identifier(self.quantification_op_lookup[op]),
+                [
+                    quantifier_body,
+                ],
+            )
+            ret += f"\\rewrite{{{self.name()}_{self.quantification_op_lookup[op]}}}{{%"
+            ret += simlni(ast_to_latex_source(lh_ast), 0) + "%\n"
+            ret += "}{%"
+            ret += simlni(ast_to_latex_source(rh_ast), 0) + "%\n"
+            ret += "}{}{}{}\n\n"
+        return ret

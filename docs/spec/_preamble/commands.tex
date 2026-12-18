@@ -45,13 +45,15 @@
 \newcommand{\LambdaQ}{\Quantifier{\lambda}}
 \newcommand{\Sum}{\Quantifier{\sum}}
 \newcommand{\Product}{\Quantifier{\prod}}
+\newcommand{\Min}{\Quantifier{\downarrow}}
+\newcommand{\Max}{\Quantifier{\uparrow}}
 
 \newcommand{\Sumttt}{\Quantifier{\texttt{sum}}}
 \newcommand{\Producttt}{\Quantifier{\texttt{product}}}
 \newcommand{\Unionttt}{\Quantifier{\texttt{union}}}
 \newcommand{\Interttt}{\Quantifier{\texttt{intersection}}}
-\newcommand{\Min}{\Quantifier{\texttt{min}}}
-\newcommand{\Max}{\Quantifier{\texttt{max}}}
+\newcommand{\Minttt}{\Quantifier{\texttt{min}}}
+\newcommand{\Maxttt}{\Quantifier{\texttt{max}}}
 \newcommand{\Forallttt}{\Quantifier{\texttt{forall}}}
 \newcommand{\Existsttt}{\Quantifier{\texttt{exists}}}
 
@@ -123,7 +125,11 @@
   \hangindent=\dimexpr\simindent*(#1+1)\relax \hangafter=1
   \hspace*{\dimexpr\simindent*#1\relax}#2\par}
 \newcommand{\simln}[1]{\simlni{0}{#1}} % Do not use "//" after - this supplies its own newline (before and after)
-\newcommand{\simexpr}[1]{$\displaystyle #1$}
+\makeatletter
+\newcommand{\simexpr@text}[1]{$\displaystyle #1$}
+\newcommand{\simexpr@math}[1]{#1\relax}
+\newcommand{\simexpr}{\ifmmode\expandafter\simexpr@math\else\expandafter\simexpr@text\fi}
+\makeatother
 
 
 % % NOTE: BELOW FORMATTING WAS AI GENERATED

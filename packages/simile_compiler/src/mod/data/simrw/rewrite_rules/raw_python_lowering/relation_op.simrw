@@ -1,4 +1,4 @@
-# TODO guard conditions to make sure this doesnt match type annotations
+# TODO guard conditions to make sure this doesnt match vars that are actually type annotations themselves
 rule relation_op_to_generator:
     vars_in:
         l: set[T1]

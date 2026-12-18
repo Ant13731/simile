@@ -26,3 +26,6 @@ class NestedStatementCollapseRule(RewriteRule):
         if nested_statement_seen:
             return ast_.Statements(statement_items)
         return None
+
+    def to_latex(self) -> str:
+        return f"TODO {self.name()}"

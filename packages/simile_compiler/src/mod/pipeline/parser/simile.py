@@ -315,6 +315,26 @@ class Parser:
             left = tokens_and_types[t.type_](left, func())
         return left
 
+    def right_associative_optional_parse(
+        self,
+        func: Callable[[], A],
+        tokens_and_types: Mapping[TokenType, Callable[[A | B, A | B], B]],
+        default_left: A | None = None,
+    ) -> A | B:
+        operands: list[A | B] = [default_left if default_left is not None else func()]
+        constructors: list[Callable[[A | B, A | B], B]] = []
+
+        while (t := self.peek()).type_ in tokens_and_types:
+            self.advance()
+            constructors.append(tokens_and_types[t.type_])
+            operands.append(func())
+
+        # fold from the right: a op b op c  ->  a op (b op c)
+        result = operands.pop()
+        while constructors:
+            result = constructors.pop()(operands.pop(), result)
+        return result
+
     def ignore_whitespace(self, set_to: bool) -> bool:
         set_value_back_to = self.ignore_whitespace_
         self.ignore_whitespace_ = set_to
@@ -561,17 +581,12 @@ class Parser:
 
     @store_derivation
     def implication(self) -> ast_.ASTNode:
-        disjunction = self.disjunction()
-        while (t := self.peek()).type_ in [TokenType.IMPLIES]:
-            self.advance()
-            match t.type_:
-                case TokenType.IMPLIES:
-                    disjunction = ast_.Implies(disjunction, self.disjunction())
-                # case TokenType.REV_IMPLIES:
-                #     disjunction = ast_.RevImplies(disjunction, self.implication())
-                case _:
-                    self.error("Unreachable state")
-        return disjunction
+        return self.right_associative_optional_parse(
+            self.disjunction,
+            {
+                TokenType.IMPLIES: ast_.Implies,
+            },
+        )
 
     @store_derivation
     def disjunction(self) -> ast_.ASTNode:

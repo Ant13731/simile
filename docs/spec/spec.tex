@@ -12,6 +12,183 @@
 \tableofcontents
 \newpage
 
+% \section{Test}
+% \simblock{\rewrite{relation_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \rel \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{relation_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{total_relation_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \trel \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{total_relation_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{surjective_relation_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \srel \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{surjective_relation_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{total_surjective_relation_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \strel \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{total_surjective_relation_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{partial_function_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \pfun \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{partial_function_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{total_function_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \tfun \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{total_function_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{partial_injection_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \pinj \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{partial_injection_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{total_injection_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \tinj \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{total_injection_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{partial_surjection_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \psur \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{partial_surjection_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{total_surjection_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \tsur \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{total_surjection_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{bijection_op_to_generator}{%
+% \simlni{0}{\simexpr{(\simexpr{\sy{l}} \tbij \simexpr{\sy{r}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{simile_python_raw}}.\simexpr{\sy{bijection_generator}}(\simexpr{\sy{l}}, \simexpr{\sy{r}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{l}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}
+% \simlni{0}{\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T2}}}}]}}}%
+% }{}{}
+
+% \rewrite{choice_assignment_with_type}{%
+% \simlni{0}{\simexpr{\sy{t}}: \simexpr{\ty{\simexpr{\sy{T1}}}} \simexpr{:\in} \simexpr{\sy{v}}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{t}}: \simexpr{\ty{\simexpr{\sy{T1}}}} := \simexpr{\sy{choice}}(\simexpr{\sy{v}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{t}}: \simexpr{\ty{\simexpr{\sy{T1}}}}}
+% \simlni{0}{\simexpr{\sy{v}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}%
+% }{}{}
+
+% \rewrite{choice_assignment}{%
+% \simlni{0}{\simexpr{\sy{t}} \simexpr{:\in} \simexpr{\sy{v}}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{t}} := \simexpr{\sy{choice}}(\simexpr{\sy{v}})}%
+% }{%
+% \simlni{0}{\simexpr{\sy{t}}: \simexpr{\ty{\simexpr{\sy{T1}}}}}
+% \simlni{0}{\simexpr{\sy{v}}: \simexpr{\ty{\simexpr{\sy{set}}[\simexpr{\ty{\simexpr{\sy{T1}}}}]}}}%
+% }{}{}
+
+% \rewrite{quantifier_lowering_forall}{%
+% \simlni{0}{\simexpr{(\Forall{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{forall}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_exists}{%
+% \simlni{0}{\simexpr{(\Exists{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{exists}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_union}{%
+% \simlni{0}{\simexpr{(\Union{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{union}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_intersection}{%
+% \simlni{0}{\simexpr{(\Inter{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{intersection}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_sum}{%
+% \simlni{0}{\simexpr{(\Sum{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{sum}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_product}{%
+% \simlni{0}{\simexpr{(\Product{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{product}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_max}{%
+% \simlni{0}{\simexpr{(\Max{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{max}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+
+% \rewrite{quantifier_lowering_min}{%
+% \simlni{0}{\simexpr{(\Min{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}})}}%
+% }{%
+% \simlni{0}{\simexpr{\sy{min}}(\simexpr{\Set{{\simexpr{\sy{x}} \in \simexpr{\sy{x}}}}{\simexpr{\sy{x}}}})}%
+% }{}{}{}
+% }
+
+% \[
+% \simblock{
+% \simlni{0}{\simexpr{\sy{_0_or_1}}: \simexpr{\ty{\simexpr{\sy{type}}}} := \simexpr{\sy{int}}}
+% \simlni{1}{\kw{trait} \simexpr{(\simexpr{\sy{domain}} = \Set{\simexpr{0}, \simexpr{1}})}}
+% \simlni{0}{\kw{procedure} \simexpr{\sy{_0_after_1}}(\simexpr{\sy{xs}}: \simexpr{\ty{\simexpr{\sy{sequence}}[\simexpr{\ty{\simexpr{\sy{_0_or_1}}}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{bool}}}}:}
+% \simlni{1}{\kw{return} \simexpr{(\Exists{{\simexpr{\sy{i}} \in \simexpr{(\simexpr{0} \upto \simexpr{\sy{len}}(\simexpr{\sy{xs}}))}}}{\simexpr{(\simexpr{(\simexpr{\sy{xs}}(\simexpr{\sy{i}}) = \simexpr{0})} \land \simexpr{(\simexpr{1} \in \simexpr{\sy{xs}}[\simexpr{(\simexpr{0} \upto \simexpr{\sy{i}})}])})}})}}
+% \simlni{0}{}
+% }
+% \]
+
 \input{high\_level\_design/\_index.tex}
 \input{specification\_of\_simile/\_index.tex}
 \input{specification\_of\_simrw/\_index.tex}
