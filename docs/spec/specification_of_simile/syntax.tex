@@ -56,7 +56,7 @@ We follow the standard EBNF notation for describing the language structure. Note
 
 % TODO is this right? rev implies seems awkward
 <Implication> ::= <Disjunction>
-    \alt <Disjunction> \{\lit{$\Rightarrow$} <Disjunction>\}
+    \alt <Disjunction> \lit{$\Rightarrow$} <Implication>
     % \alt <Disjunction> \{\lit{$\impliedby$} <Implication>\}
 
 <Disjunction> ::= <Conjunction> \{\lit{$\lor$} <Conjunction>\}

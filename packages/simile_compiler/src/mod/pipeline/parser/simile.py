@@ -545,41 +545,6 @@ class Parser:
         )
 
     @store_derivation
-    def ident_list(self) -> ast_.IdentifierListTypes:
-        ident_list_items = [self.ident_list_item()]
-        while self.match(TokenType.COMMA):
-            ident_list_items.append(self.ident_list_item())
-        # Dont needlessly wrap in tupleIdentifiers
-        if len(ident_list_items) == 1:
-            return ident_list_items[0]
-        return ast_.TupleIdentifier(tuple(ident_list_items))
-
-    @store_derivation
-    def ident_list_item(self) -> ast_.IdentifierListTypes:
-        return self.left_associative_optional_parse(
-            self.ident_list_item_non_maplet,
-            {
-                TokenType.MAPLET: ast_.TupleIdentifier.from_maplet,
-            },
-        )
-
-    @store_derivation
-    def ident_list_item_non_maplet(self) -> ast_.IdentifierListTypes:
-        match (t := self.peek()).type_:
-            case TokenType.IDENTIFIER:
-                item: ast_.IdentifierListTypes = ast_.Identifier(t.value)
-                self.advance()
-            case TokenType.L_PAREN:
-                set_whitespace_back_to = self.ignore_whitespace(True)
-                self.advance()
-                item = self.ident_list()
-                self.consume(TokenType.R_PAREN, "Expected end to identifier item sub-list")
-                self.ignore_whitespace(set_whitespace_back_to)
-            case _:
-                self.error("No identifier or sub-pattern found")
-        return item
-
-    @store_derivation
     def implication(self) -> ast_.ASTNode:
         return self.right_associative_optional_parse(
             self.disjunction,
@@ -770,6 +735,41 @@ class Parser:
         self.consume(TokenType.VBAR, "Expected pipe symbol after generators in quantification body")
         expr = self.expr()
         return ast_.QuantifierBody(generators, expr)
+
+    @store_derivation
+    def ident_list(self) -> ast_.IdentifierListTypes:
+        ident_list_items = [self.ident_list_item()]
+        while self.match(TokenType.COMMA):
+            ident_list_items.append(self.ident_list_item())
+        # Dont needlessly wrap in tupleIdentifiers
+        if len(ident_list_items) == 1:
+            return ident_list_items[0]
+        return ast_.TupleIdentifier(tuple(ident_list_items))
+
+    @store_derivation
+    def ident_list_item(self) -> ast_.IdentifierListTypes:
+        return self.left_associative_optional_parse(
+            self.ident_list_item_non_maplet,
+            {
+                TokenType.MAPLET: ast_.TupleIdentifier.from_maplet,
+            },
+        )
+
+    @store_derivation
+    def ident_list_item_non_maplet(self) -> ast_.IdentifierListTypes:
+        match (t := self.peek()).type_:
+            case TokenType.IDENTIFIER:
+                item: ast_.IdentifierListTypes = ast_.Identifier(t.value)
+                self.advance()
+            case TokenType.L_PAREN:
+                set_whitespace_back_to = self.ignore_whitespace(True)
+                self.advance()
+                item = self.ident_list()
+                self.consume(TokenType.R_PAREN, "Expected end to identifier item sub-list")
+                self.ignore_whitespace(set_whitespace_back_to)
+            case _:
+                self.error("No identifier or sub-pattern found")
+        return item
 
     @store_derivation
     def iter_quantification_body(self) -> ast_.Iter:

@@ -34,7 +34,7 @@ class QuantifierLoweringRewriteRule(RewriteRule):
         return None
 
     def to_latex(self) -> str:
-        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni
+        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni, rewrite
 
         quantifier_body = ast_.QuantifierBody(
             [
@@ -46,6 +46,22 @@ class QuantifierLoweringRewriteRule(RewriteRule):
             ],
             ast_.Identifier("x"),
         )
+        vars_in = [
+            ast_.TypedName(
+                ast_.Identifier("x"),
+                ast_.Type_(ast_.Identifier("T1")),
+            ),
+            ast_.TypedName(
+                ast_.Identifier("S"),
+                ast_.Type_(
+                    ast_.Identifier("set"),
+                    [
+                        ast_.Identifier("T1"),
+                    ],
+                ),
+            ),
+        ]
+        vars_in_str = "".join(list(map(lambda ast: simlni(ast_to_latex_source(ast), 0), vars_in)))
 
         ret = ""
         for op in self.quantification_op_lookup.keys():
@@ -55,13 +71,14 @@ class QuantifierLoweringRewriteRule(RewriteRule):
             )
             rh_ast = ast_.Call(
                 ast_.Identifier(self.quantification_op_lookup[op]),
-                [
-                    quantifier_body,
-                ],
+                [quantifier_body],
             )
-            ret += f"\\rewrite{{{self.name()}_{self.quantification_op_lookup[op]}}}{{%"
-            ret += simlni(ast_to_latex_source(lh_ast), 0) + "%\n"
-            ret += "}{%"
-            ret += simlni(ast_to_latex_source(rh_ast), 0) + "%\n"
-            ret += "}{}{}{}\n\n"
+            ret += rewrite(
+                f"{self.name()}_{self.quantification_op_lookup[op]}",
+                simlni(ast_to_latex_source(lh_ast), 0),
+                simlni(ast_to_latex_source(rh_ast), 0),
+                vars_in_str,
+                "",
+                "",
+            )
         return ret

@@ -18,6 +18,7 @@ from src.mod.pipeline.printer.ast_latex import (
     _ast_to_latex_source,
     simlni,
     simlnistart,
+    rewrite,
 )
 
 
@@ -69,7 +70,14 @@ def _(ast: SimrwRuleAST, indent: int) -> str:
     vars_out = "".join(_ast_to_latex_source(ast.vars_out, indent))
     guards = "".join(_ast_to_latex_source(ast.guards, indent))
 
-    return f"\\rewrite{{{ast.name}}}" + f"{_section(lh)}{_section(rh)}" + f"{_section(vars_in)}{_section(vars_out)}{_section(guards)}"
+    return rewrite(
+        ast.name,
+        lh,
+        rh,
+        vars_in,
+        vars_out,
+        guards,
+    )
 
 
 @_ast_to_latex_source.register

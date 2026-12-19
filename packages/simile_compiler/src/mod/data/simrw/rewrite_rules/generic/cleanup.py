@@ -28,4 +28,27 @@ class NestedStatementCollapseRule(RewriteRule):
         return None
 
     def to_latex(self) -> str:
-        return f"TODO {self.name()}"
+        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni, rewrite
+
+        lh_ast = ast_.Call(
+            ast_.Identifier("ast_.Statements"),
+            [
+                ast_.Call(
+                    ast_.Identifier("ast_.Statements"),
+                    [ast_.Identifier("x")],
+                )
+            ],
+        )
+        rh_ast = ast_.Call(
+            ast_.Identifier("ast_.Statements"),
+            [ast_.Identifier("x")],
+        )
+
+        return rewrite(
+            self.name(),
+            simlni(ast_to_latex_source(lh_ast), 0),
+            simlni(ast_to_latex_source(rh_ast), 0),
+            "",
+            "",
+            "",
+        )

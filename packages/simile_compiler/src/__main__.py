@@ -148,7 +148,7 @@ def main_simrw(source: str, args: argparse.Namespace) -> str:
 
 
 def main_rewrite_phases(phase: RewritePhase, args: argparse.Namespace) -> str:
-    return "\n\n".join(list(map(lambda rule: rule.to_latex(), phase.rules())))
+    return "".join(list(map(lambda rule: rule.to_latex(), phase.rules())))
 
 
 if __name__ == "__main__":
