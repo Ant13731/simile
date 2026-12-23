@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from enum import IntEnum
 from typing import ClassVar
 
+from loguru import logger
+
 from src.mod.data import ast_
 
 
@@ -161,6 +163,13 @@ class Hierarchy:
     @classmethod
     def needs_parens(cls, ast: ast_.ASTNode, parent_ast: ast_.ASTNode, slot_of_parent: int) -> bool:
         default_entry = HierarchyEntry(ast_.ASTNode, GRule.ATOM, (GRule.ATOM,))
+        if type(ast) not in cls.HIERARCHY:
+            logger.warning(f"Parenthesis hierarchy not established for {type(ast)}")
+            return False
+        if type(parent_ast) not in cls.HIERARCHY:
+            logger.warning(f"Parenthesis hierarchy not established for parent {type(parent_ast)}")
+            return False
+
         ast_entry = cls.HIERARCHY.get(type(ast), default_entry)
         parent_ast_entry = cls.HIERARCHY.get(type(parent_ast), default_entry)
 

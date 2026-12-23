@@ -1,6 +1,7 @@
 import argparse
 from loguru import logger
 from pathlib import Path
+import os
 
 from src.mod.data.standard_library import STANDARD_LIBRARY_FILES
 from src.mod.pipeline.optimizer.v2 import (
@@ -99,8 +100,9 @@ def write_output(output: str, args: argparse.Namespace) -> None:
     logger.info(output)
     if args.output and output:
         logger.info(f"Writing output to {args.output}")
-        with open(args.output, "w") as fh:
-            fh.write(output)
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(output, encoding="utf-8")
 
 
 def main_simile(source: str, args: argparse.Namespace) -> str:
@@ -118,7 +120,10 @@ def main_simile(source: str, args: argparse.Namespace) -> str:
         case "raw_simile_ast":
             return ast_to_source(ast)
         case "latex":
-            return ast_to_latex_source(ast)
+            try:
+                return ast_to_latex_source(ast)
+            except Exception as e:
+                return f"\\errmessage{{Simile generation failed for source {source}}}"
         case _:
             pass
 
@@ -142,7 +147,10 @@ def main_simrw(source: str, args: argparse.Namespace) -> str:
         case "raw_simile_ast":
             return "\n".join(list(map(ast_to_source, asts)))
         case "latex":
-            return "\n\n".join(list(map(ast_to_latex_source, asts)))
+            try:
+                return "\n\n".join(list(map(ast_to_latex_source, asts)))
+            except Exception as e:
+                return f"\\errmessage{{Simile generation failed for simrw source {source}}}"
         case _:
             raise NotImplementedError(f"Output format for simrw {args.output_as} not supported (yet)")
 

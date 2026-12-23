@@ -1,0 +1,6 @@
+
+\simlni{0}{\simexpr{\sy{locationInverse}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{Room}}}}, \simexpr{\ty{\simexpr{\sy{Workshop}}}})}}]}} := \simexpr{\sy{inverse}}(\simexpr{\sy{location}})}
+\simlni{0}{\simexpr{\sy{attendsInverse}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{Workshop}}}}, \simexpr{\ty{\simexpr{\sy{Visitor}}}})}}]}} := \simexpr{\sy{inverse}}(\simexpr{\sy{attends}})}
+\simlni{0}{\simexpr{\sy{visitorsInRooms}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{Room}}}}, \simexpr{\ty{\simexpr{\sy{Visitor}}}})}}]}} := \simexpr{\sy{compose}}(\simexpr{\sy{locationInverse}}, \simexpr{\sy{attendsInverse}})}
+\simlni{0}{\simexpr{\sy{visitorsInQueryRoom}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{\simexpr{\sy{Visitor}}}}]}} := \simexpr{\sy{lookup}}(\simexpr{\sy{room}}, \simexpr{\sy{visitorsInRoom}})}
+\simlni{0}{\simexpr{\sy{mealsToPrepForRoom}}: \simexpr{\ty{\simexpr{\sy{int}}}} := \simexpr{\sy{card}}(\simexpr{\sy{visitorsInQueryRoom}})}

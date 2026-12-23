@@ -1,0 +1,30 @@
+procedure inverse(r: HashSet[(X, Y)]) -> HashSet[(X, Y)]:
+    # Runtime: O(n). Memory use: O(n)
+    ret: HashSet[(Y, X)] := {}
+    for x, y in r:
+        # s.add is a primitive HashSet operation mutating s
+        ret.add((y,x))
+    return ret
+
+procedure compose(r1: HashSet[(X, Y)], r2: HashSet[(Y, Z)]) -> HashSet[(X, Z)]:
+    # Runtime: O(n^2). Memory use: O(n)
+    ret: HashSet[(X,Z)] := {}
+    for x, y1 in r1:
+        for y2, z in r2:
+            if y1 = y2:
+                ret.add((x,z))
+    return ret
+
+procedure lookup(searchFor: X, r: HashSet[(X,Y)]) -> HashSet[Y]:
+    # Runtime: O(n). Memory use: O(n)
+    ret: HashSet[y] := {}
+    for x,y in r:
+        if searchFor = x:
+            ret.add(y)
+    return ret
+
+procedure card(s: HashSet[X]) -> int:
+    c: int := 0
+    for x in s:
+        c := c + 1
+    return c

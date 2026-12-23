@@ -1,0 +1,6 @@
+procedure hashMapVIS(location: HashMap[Workshop, Room], attends: HashMap[Visitor, Workshop]) -> int:
+    c: int := 0
+    for v, w in attends:
+        if location[w] = room:
+            c := c + 1
+    return c

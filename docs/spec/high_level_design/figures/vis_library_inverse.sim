@@ -1,0 +1,7 @@
+procedure inverse(r: HashSet[(X, Y)]) -> HashSet[(X, Y)]:
+    # Runtime: O(n). Memory use: O(n)
+    ret: HashSet[(Y, X)] := {}
+    for x, y in r:
+        # s.add is a primitive HashSet operation mutating s
+        ret.add((y,x))
+    return ret

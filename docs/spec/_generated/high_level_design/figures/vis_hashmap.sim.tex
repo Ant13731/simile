@@ -1,0 +1,7 @@
+
+\simlni{0}{\kw{procedure} \simexpr{\sy{hashMapVIS}}(\simexpr{\sy{location}}: \simexpr{\ty{\simexpr{\sy{HashMap}}[\simexpr{\ty{\simexpr{\sy{Workshop}}}}, \simexpr{\ty{\simexpr{\sy{Room}}}}]}}, \simexpr{\sy{attends}}: \simexpr{\ty{\simexpr{\sy{HashMap}}[\simexpr{\ty{\simexpr{\sy{Visitor}}}}, \simexpr{\ty{\simexpr{\sy{Workshop}}}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{int}}}}:}
+\simlni{1}{\simexpr{\sy{c}}: \simexpr{\ty{\simexpr{\sy{int}}}} := \simexpr{0}}
+\simlni{1}{\kw{for} \simexpr{(\simexpr{\sy{v}}, \simexpr{\sy{w}})} $\in$ \simexpr{\sy{attends}}:}
+\simlni{2}{\kw{if} \simexpr{\simexpr{\sy{location}}[\simexpr{\sy{w}}] = \simexpr{\sy{room}}}:}
+\simlni{3}{\simexpr{\sy{c}} := \simexpr{\simexpr{\sy{c}} + \simexpr{1}}}
+\simlni{1}{\kw{return} \simexpr{\sy{c}}}

@@ -33,14 +33,10 @@ If we were to build a compiler for this specification language, a naive implemen
     attends: HashSet[(Visitor, Workshop)]
 \end{gather*}
 Then, each operation from the above query can be ordered in an imperative fashion:
-\begin{algorithmic}
-    \State $locationInverse: HashSet[(Room, Workshop)] := Inverse(location)$
-    \State $attendsInverse: HashSet[(Workshop, Visitor)] := Inverse(attends)$
-    \State $visitorsInRooms: HashSet[(Room, Visitor)] := Compose(locationInverse, attendsInverse)$
-    \State $visitorsInQueryRoom: HashSet[Visitor] := Lookup(room, visitorsInRooms)$
-    \State $mealsToPrepForRoom: int := Card(visitorsInQueryRoom)$
-\end{algorithmic}
+\[\simblock{\simfile{high_level_design/figures/vis_naive.sim}}\]
 With a library of concrete functions:
+\[\simblock{\simfile{high_level_design/figures/vis_library.sim}}\]
+% TODO Need to get the comments about runtime and memory use into the vis_library file - we have also made subfiles for this. comments are ignored when parsing so this info is lost...
 \begin{algorithmic}
     \Function{Inverse}{$r: HashSet[(X, Y)]$}
         \Comment{Runtime: $O(n)$. Memory use: $O(n)$}
@@ -86,17 +82,7 @@ As evident by the poor runtime and memory complexity, this is far from the most 
 But as programmers deciding on concrete data structures, it is our responsibility to be aware of the restrictions of the concrete types and make the most appropriate decision for the expected data. A compiler should be able to make the same decisions, consulting a longer list of alternatives for further unique cases. If we inform the compiler that HashMaps must represent many-to-one relations in addition to the refined relational types mentioned above (where $location$ and $attends$ are one-to-one and many-to-one respectively), we effectively offload the burden of implementation choice towards a rigid, correct system.
 
 Compare the above solution with the optimal HashMap implementation, which allocates no extra space for intermediate sets and runs in $O(n)$:
-\begin{algorithmic}
-    \Function{HashMapSolution}{$location: HashMap[Workshop, Room], attends: HashMap[Visitor, Workshop]$}
-        \State c := 0
-        \For{$v, w \in attends$}
-            \If{$location[w] = room$}
-                \State $c := c + 1$
-            \EndIf
-        \EndFor
-        \Return $c$
-    \EndFunction
-\end{algorithmic}
+\[\simblock{\simfile{high_level_design/figures/vis_hashmap.sim}}\]
 
 \paragraph{Digression: relational databases} Upon reviewing this example, we see strong parallels in language and functionality to relational database engines (particularly SQL). And as a data processing-focused problem, this example could of course be modelled by a relational database. For a very large event with many rooms, visitors, and workshops, perhaps a relational database is the only way to manage the data. However, using formal notation, the programmer is not burdened with the choice of that representation; they focus on correctness of the abstract data and abstract operations. The specification language intentionally hides implementation-specific operations like joins and counts, instead opting for a purer mathematical model following traditional set theory semantics.
 

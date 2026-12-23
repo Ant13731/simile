@@ -306,62 +306,33 @@
     \rwfield{Guards:}{#6}%
   \end{minipage}%
   \ifmmode\else\par\fi}
-
-% \newcommand{\rwto}{\mathrel{\leadsto}}
-% \newlength{\rwstackind}\setlength{\rwstackind}{2em}       % indent of lhs / rhs
-% \newlength{\rwlabelwidth}\setlength{\rwlabelwidth}{5em}   % width of "Vars in." etc.
-% \newcommand{\rwrulewidth}{0.5\linewidth}                  % hairline between rules
-% \newcommand{\rwwidth}{\linewidth}                         % total width of a rule (override locally in math)
-
-% % lhs block with the name flush right, top-aligned with the lhs's first line
-% \newlength{\rwwn}
-% \newcommand{\rwlhs}[2]{%
-%   \settowidth{\rwwn}{\textsc{#1}}\addtolength{\rwwn}{1pt}%
-%   \par\noindent\hspace*{\rwstackind}%
-%   \simbox[\dimexpr\linewidth-\rwstackind-\rwwn-1em\relax]{#2}%
-%   \hfill
-%   \simbox[\rwwn]{\textsc{#1}}\par}
-
-% % an indented block of simile lines (lhs / rhs)
-% \newcommand{\rwblock}[1]{%
-%   \par\noindent\hspace*{\rwstackind}%
-%   \simbox[\dimexpr\linewidth-\rwstackind\relax]{#1}\par}
-
-% % ~>
-% \newcommand{\rwarrow}{\par\nopagebreak\vspace{0.5ex}\noindent$\rwto$\par\nopagebreak\vspace{0.5ex}}
-
-% % labelled footer field; omitted entirely when its content is blank
-% \newcommand{\rwfield}[2]{%
-%   \ifblank{#2}{}{%
-%     \par\vspace{0.8ex}\noindent
-%     \simbox[\rwlabelwidth]{\footnotesize\emph{#1}}%
-%     \simbox[\dimexpr\linewidth-\rwlabelwidth\relax]{\footnotesize #2}%
-%     \par}}
-
-% % separator between consecutive rules (text mode only; \setcounter{rwn}{0} resets)
-% \newif\ifrwhairline \rwhairlinetrue
-% \newcounter{rwn}
-% \newcommand{\rwbreak}{%
-%   \ifmmode\else
-%     \ifnum\value{rwn}>0
-%       \par\vspace{2.4ex}%
-%       \ifrwhairline{\noindent\color{black!25}\rule{\rwrulewidth}{0.3pt}\par}\fi
-%       \nopagebreak[4]\vspace{1.8ex}\nopagebreak[4]%
-%     \fi
-%   \fi
-%   \stepcounter{rwn}}
-
-% % \rewrite{Name}{lhs}{rhs}{vars in}{vars out}{guards}
-% \newcommand{\rewrite}[6]{%
-%   \rwbreak
-%   \ifmmode\else\par\noindent\fi
-%   \begin{minipage}{\rwwidth}%
-%     \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-%     \rwlhs{#1}{#2}%
-%     \rwarrow
-%     \rwblock{#3}%
-%     \rwfield{Vars in.}{#4}%
-%     \rwfield{Vars out.}{#5}%
-%     \rwfield{Guards.}{#6}%
-%   \end{minipage}%
-%   \ifmmode\else\par\fi}
+% ---------------------------------------------------------------- importing from simile files
+% use the repo's venv if it exists, otherwise whatever "python" is on PATH
+\def\simpython{python}
+\IfFileExists{../../.venv/bin/python}{\def\simpython{../../.venv/bin/python}}{}
+\IfFileExists{../../.venv/Scripts/python.exe}{\edef\simpython{..\string\..\string\.venv\string\Scripts\string\python.exe}}{}
+\newcommand{\reporoot}{../..} % assuming it is run within the docs/spec folder
+\newcommand{\specroot}{\reporoot/docs/spec}
+\newcommand{\simroot}{\reporoot/packages/simile_compiler}
+% \newcommand{\simfile}[1]{%
+%   \StrSubstitute{#1}{:}{/}[\simname]%
+%   \StrSubstitute{\simname}{../}{up/}[\simname]%
+%   \immediate\write18{python -m src -i="#1" --output_as latex -o "_generated/\simname.tex"}%
+%   \simblock{\input{_generated/\simname.tex}}%
+% }
+% the syntax package makes _ an active command
+% turn it back into a plain character for simfile paths
+\begingroup\catcode`\_=\active
+\gdef\simPlainUnderscore{\def_{\string_}}
+\endgroup
+\newcommand{\simfile}[1]{%
+  \begingroup
+    \simPlainUnderscore
+    \edef\simsrc{#1}%
+    \StrSubstitute{\simsrc}{:}{/}[\simname]%
+    \StrSubstitute{\simname}{../}{up/}[\simname]%
+    \immediate\write18{\simpython\space -m src -i="\simsrc" --output_as latex -o "_generated/\simname.tex"}%
+    \xdef\simname{\simname}%
+  \endgroup
+  \simblock{\input{_generated/\simname.tex}}%
+}

@@ -1,0 +1,5 @@
+locationInverse: HashSet[(Room, Workshop)] := inverse(location)
+attendsInverse: HashSet[(Workshop, Visitor)] := inverse(attends)
+visitorsInRooms: HashSet[(Room, Visitor)] := compose(locationInverse, attendsInverse)
+visitorsInQueryRoom: HashSet[Visitor] := lookup(room, visitorsInRoom)
+mealsToPrepForRoom: int := card(visitorsInQueryRoom)

@@ -1,0 +1,8 @@
+procedure compose(r1: HashSet[(X, Y)], r2: HashSet[(Y, Z)]) -> HashSet[(X, Z)]:
+    # Runtime: O(n^2). Memory use: O(n)
+    ret: HashSet[(X,Z)] := {}
+    for x, y1 in r1:
+        for y2, z in r2:
+            if y1 = y2:
+                ret.add((x,z))
+    return ret

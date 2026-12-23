@@ -1,0 +1,7 @@
+procedure lookup(searchFor: X, r: HashSet[(X,Y)]) -> HashSet[Y]:
+    # Runtime: O(n). Memory use: O(n)
+    ret: HashSet[y] := {}
+    for x,y in r:
+        if searchFor = x:
+            ret.add(y)
+    return ret

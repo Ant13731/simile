@@ -37,8 +37,8 @@ pytest-cov==7.1.0
 pytest-xdist==3.8.0
 python-dateutil==2.9.0.post0
 pyzmq==27.1.0
--e git+https://github.com/Ant13731/my-compiler-journey.git@3f541baf0d50211d2b5001a57b1b62935db45339#egg=simile_compiler&subdirectory=packages\simile_compiler
--e git+https://github.com/Ant13731/my-compiler-journey.git@3f541baf0d50211d2b5001a57b1b62935db45339#egg=simile_jupyter_kernel&subdirectory=packages\simile_jupyter_kernel
+# -e git+https://github.com/Ant13731/my-compiler-journey.git@3f541baf0d50211d2b5001a57b1b62935db45339#egg=simile_compiler&subdirectory=packages\simile_compiler
+# -e git+https://github.com/Ant13731/my-compiler-journey.git@3f541baf0d50211d2b5001a57b1b62935db45339#egg=simile_jupyter_kernel&subdirectory=packages\simile_jupyter_kernel
 six==1.17.0
 sortedcontainers==2.4.0
 stack-data==0.6.3

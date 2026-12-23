@@ -1,0 +1,27 @@
+
+\simlni{0}{\kw{procedure} \simexpr{\sy{inverse}}(\simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Y}}}})}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Y}}}})}}]}}:}
+\simlni{1}{\simexpr{\sy{ret}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{Y}}}}, \simexpr{\ty{\simexpr{\sy{X}}}})}}]}} := \Set{}}
+\simlni{1}{\kw{for} \simexpr{(\simexpr{\sy{x}}, \simexpr{\sy{y}})} $\in$ \simexpr{\sy{r}}:}
+\simlni{2}{\simexpr{\sy{ret}}.\simexpr{\sy{add}}((\simexpr{\sy{y}}, \simexpr{\sy{x}}))}
+\simlni{1}{\kw{return} \simexpr{\sy{ret}}}
+\simlni{0}{}
+\simlni{0}{\kw{procedure} \simexpr{\sy{compose}}(\simexpr{\sy{r$_{1}$}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Y}}}})}}]}}, \simexpr{\sy{r$_{2}$}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{Y}}}}, \simexpr{\ty{\simexpr{\sy{Z}}}})}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Z}}}})}}]}}:}
+\simlni{1}{\simexpr{\sy{ret}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Z}}}})}}]}} := \Set{}}
+\simlni{1}{\kw{for} \simexpr{(\simexpr{\sy{x}}, \simexpr{\sy{y$_{1}$}})} $\in$ \simexpr{\sy{r$_{1}$}}:}
+\simlni{2}{\kw{for} \simexpr{(\simexpr{\sy{y$_{2}$}}, \simexpr{\sy{z}})} $\in$ \simexpr{\sy{r$_{2}$}}:}
+\simlni{3}{\kw{if} \simexpr{\simexpr{\sy{y$_{1}$}} = \simexpr{\sy{y$_{2}$}}}:}
+\simlni{4}{\simexpr{\sy{ret}}.\simexpr{\sy{add}}((\simexpr{\sy{x}}, \simexpr{\sy{z}}))}
+\simlni{1}{\kw{return} \simexpr{\sy{ret}}}
+\simlni{0}{}
+\simlni{0}{\kw{procedure} \simexpr{\sy{lookup}}(\simexpr{\sy{searchFor}}: \simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\sy{r}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{(\simexpr{\ty{\simexpr{\sy{X}}}}, \simexpr{\ty{\simexpr{\sy{Y}}}})}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{\simexpr{\sy{Y}}}}]}}:}
+\simlni{1}{\simexpr{\sy{ret}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{\simexpr{\sy{y}}}}]}} := \Set{}}
+\simlni{1}{\kw{for} \simexpr{(\simexpr{\sy{x}}, \simexpr{\sy{y}})} $\in$ \simexpr{\sy{r}}:}
+\simlni{2}{\kw{if} \simexpr{\simexpr{\sy{searchFor}} = \simexpr{\sy{x}}}:}
+\simlni{3}{\simexpr{\sy{ret}}.\simexpr{\sy{add}}(\simexpr{\sy{y}})}
+\simlni{1}{\kw{return} \simexpr{\sy{ret}}}
+\simlni{0}{}
+\simlni{0}{\kw{procedure} \simexpr{\sy{card}}(\simexpr{\sy{s}}: \simexpr{\ty{\simexpr{\sy{HashSet}}[\simexpr{\ty{\simexpr{\sy{X}}}}]}}) \simexpr{\rightarrow} \simexpr{\ty{\simexpr{\sy{int}}}}:}
+\simlni{1}{\simexpr{\sy{c}}: \simexpr{\ty{\simexpr{\sy{int}}}} := \simexpr{0}}
+\simlni{1}{\kw{for} \simexpr{\sy{x}} $\in$ \simexpr{\sy{s}}:}
+\simlni{2}{\simexpr{\sy{c}} := \simexpr{\simexpr{\sy{c}} + \simexpr{1}}}
+\simlni{1}{\kw{return} \simexpr{\sy{c}}}

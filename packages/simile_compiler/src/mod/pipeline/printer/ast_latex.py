@@ -1,5 +1,6 @@
 from dataclasses import fields
 from functools import singledispatch
+import re
 
 from src.mod.data import ast_
 from src.mod.pipeline.printer.type_ import type_to_source
@@ -39,7 +40,12 @@ def rewrite(name: str, lh: str, rh: str, vars_in: str, vars_out: str, guards: st
 
 def ast_to_latex_source(ast: ast_.ASTNode) -> str:
     """Convert an AST node to latex code for rendering."""
-    return _ast_to_latex_source(ast, ast_.Start(ast_.None_(), ""), 0, 0)
+    latex = _ast_to_latex_source(ast, ast_.Start(ast_.None_(), ""), 0, 0)
+    # Drop the empty line left after each nested block, but keep gaps between top-level definitions
+    # TODO fix this properly instead of going back over the string afterwards
+    # TODO if a procedure signature line or call line is too long, split the arguments into newlines similar to python formatting
+    latex = re.sub(r"\n\\simlni\{[1-9]\d*\}\{\}", "", latex)
+    return latex.removesuffix("\n\\simlni{0}{}")
 
 
 @singledispatch
@@ -48,7 +54,18 @@ def _ast_to_latex_source(ast: ast_.ASTNode, parent_ast: ast_.ASTNode, slot_of_pa
 
 
 @_ast_to_latex_source.register
-def _(ast: ast_.Symbol | ast_.Identifier | ast_.True_ | ast_.False_ | ast_.None_, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
+def _(ast: ast_.Symbol | ast_.Identifier, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
+    name = _ast_to_source(ast, indent)
+    # Convert numbered vars into a subscript
+    match = re.fullmatch(r"(.*?[A-Za-z])_?(\d+)", name)
+    base, digits = match.groups() if match else (name, "")
+    base = base.replace("_", r"\_")
+    subscript = f"$_{{{digits}}}$" if digits else ""
+    return simexpr(f"\\sy{{{base}{subscript}}}")
+
+
+@_ast_to_latex_source.register
+def _(ast: ast_.True_ | ast_.False_ | ast_.None_, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
     return simexpr(f"\\sy{{{_ast_to_source(ast, indent)}}}")
 
 
@@ -258,28 +275,18 @@ def _(ast: ast_.Statements, parent_ast: ast_.ASTNode, slot_of_parent: int, inden
 
 @_ast_to_latex_source.register
 def _(ast: ast_.Else, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
-    return f"\\kw{{else}}:}}{simlnistart(indent+1)}{_ast_to_latex_source(ast.body, ast, 0, indent+1)}\n"
+    body_str = _ast_to_latex_source(ast.body, ast, 0, indent + 1)
+    return f"\\kw{{else}}:}}{body_str}{simlnistart(indent)}"
 
 
 @_ast_to_latex_source.register
-def _(ast: ast_.If, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
-    ret = f"\\kw{{if}} {_ast_to_latex_source(ast.condition, ast, 0,indent)}:}}"
-    ret += simlni(_ast_to_latex_source(ast.body, ast, 1, indent + 1), indent + 1)
-    if isinstance(ast.else_body, ast_.None_):
-        return simlnistart(indent)
-    ret += simlni(_ast_to_latex_source(ast.else_body, ast, 2, indent), indent)
-    ret += simlnistart(indent)
-    return ret
-
-
-@_ast_to_latex_source.register
-def _(ast: ast_.ElseIf, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
-    ret = f"\\kw{{else}} \\kw{{if}} {_ast_to_latex_source(ast.condition, ast, 0,indent)}:}}"
-    ret += simlni(_ast_to_latex_source(ast.body, ast, 1, indent + 1), indent + 1)
-    if isinstance(ast.else_body, ast_.None_):
-        return simlnistart(indent)
-    ret += simlni(_ast_to_latex_source(ast.else_body, ast, 2, indent), indent)
-    ret += simlnistart(indent)
+def _(ast: ast_.If | ast_.ElseIf, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int) -> str:
+    keyword = "\\kw{else} \\kw{if}" if isinstance(ast, ast_.ElseIf) else "\\kw{if}"
+    condition_str = _ast_to_latex_source(ast.condition, ast, 0, indent)
+    body_str = _ast_to_latex_source(ast.body, ast, 1, indent + 1)
+    ret = f"{keyword} {condition_str}:}}{body_str}{simlnistart(indent)}"
+    if not isinstance(ast.else_body, ast_.None_):
+        ret += _ast_to_latex_source(ast.else_body, ast, 2, indent)
     return ret
 
 
@@ -288,7 +295,7 @@ def _(ast: ast_.For, parent_ast: ast_.ASTNode, slot_of_parent: int, indent: int)
     iterable_str = _ast_to_latex_source(ast.iterable, ast, 0, indent)
     names_str = _ast_to_latex_source(ast.iterable_names, ast, 1, indent)
     body_str = _ast_to_latex_source(ast.body, ast, 2, indent + 1)
-    return f"\\kw{{for}} {names_str} \\kw{{in}} {iterable_str}:}}{body_str}{simlnistart(indent)}"
+    return f"\\kw{{for}} {names_str} $\\in$ {iterable_str}:}}{body_str}{simlnistart(indent)}"
 
 
 @_ast_to_latex_source.register
