@@ -217,7 +217,7 @@ class PopulateSymbolTable:
             _iterable_symbols = self.populate(ast.iterable_names)
             _body = self.populate(ast.body)
 
-        assert isinstance(_iterable_symbols, ast_.TupleSymbol)
+        assert isinstance(_iterable_symbols, ast_.SymbolListTypes)
         return ast_.For(_iterable_symbols, _iterable, _body), False
 
     @_populate_aux.register

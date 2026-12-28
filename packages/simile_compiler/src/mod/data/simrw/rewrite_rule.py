@@ -69,7 +69,7 @@ class SimrwRule(RewriteRule):
     # These should be guarding functions that accept vars_
     guards: list[GuardCondition]
 
-    _raw_ast: ast_.ASTNode
+    _raw_ast: ast_.ASTNode | None = field(compare=False, default=None)
 
     def name(self) -> str:
         return self._name
@@ -122,5 +122,8 @@ class SimrwRule(RewriteRule):
 
     def to_latex(self) -> str:
         from src.mod.pipeline.printer.ast_latex import ast_to_latex_source
+
+        if self._raw_ast is None:
+            raise ValueError(f"Simrw Rule {self.name()} has no raw_ast value. Full rule is: {self}")
 
         return ast_to_latex_source(self._raw_ast)

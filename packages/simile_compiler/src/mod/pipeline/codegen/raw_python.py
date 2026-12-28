@@ -244,6 +244,11 @@ class Printer:
         arg_types = ", ".join(list(map(self.lower_type, typ.arg_types.items)))
         return f"Callable[[{arg_types}], {self.lower_type(typ.return_type)}]"
 
+    @lower_type.register
+    def _(self, typ: types.RecordType) -> str:
+        # TODO fix this with proper dataclass names, Any suffices for now
+        return "Any"
+
     #### PRINTING ####
     def i(self, indent: int) -> str:
         # indentation
@@ -262,17 +267,17 @@ class Printer:
         # Optimizer may introduce new identifiers that we want to keep naming consistent for
         try:
             return BuiltinOperations.lookup(ast)
-        except:
+        except Exception as e:
+            logger.warning(f"Identifier lookup exception {e}")
             pass
         return f"{ast.name}"
 
     @_print.register
     def _(self, ast: ast_.Symbol, i: int) -> str:
-        logger.error(f"Working symb {ast}")
         try:
             return BuiltinOperations.lookup(ast)
         except Exception as e:
-            logger.warning(f"Lookup exception {e}")
+            logger.warning(f"Symbol lookup exception {e}")
             pass
         return f"{ast.symbol_table_entry.name}_{ast.symbol_table_entry.scope}_{ast.symbol_table_entry.id_}"
 

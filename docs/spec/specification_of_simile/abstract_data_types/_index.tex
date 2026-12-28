@@ -25,7 +25,7 @@ The base type in Simile is a \texttt{set}, representing a collection of unordere
     \item[\qquad Replacement] $(\Forall{x,y,z}{\varphi(x,y,p) \land \varphi(x,z,p) \implies y = z}) \implies \Forall{S_1} \Exists{S_2} \Forall{y}{y \in S_2 = (\Exists{x \in S_1}{\varphi(x,y,p)})}$. Alternatively, for a function $f$, $\Forall{S_1} \Exists{S_2}{S_2 = \Set{s \in S_1}{f(x)}}$.
     \item[\qquad Foundation] $\Forall{S}{S \neq \Set{} \implies (\Exists{x \in S}{S \cap x = \Set{}})}$
 \end{description}
-Unlike ZF set theory, we enforce that elements of a Simile set are of the same type. Tuples are the only mixed-type collection in Simile (details below).
+Unlike (untyped) ZF set theory, we enforce that elements of a Simile set are of the same type. Tuples are the only mixed-type collection in Simile (details below).
 
 \paragraph{Usage}
 \begin{description}

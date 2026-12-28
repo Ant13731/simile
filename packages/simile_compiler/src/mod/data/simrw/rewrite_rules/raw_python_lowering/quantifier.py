@@ -29,7 +29,8 @@ class QuantifierLoweringRewriteRule(RewriteRule):
                 ast_.Symbol(
                     type_synthesizer.symbol_table.lookup_identifier(self.quantification_op_lookup[ast.op_type]),
                 ),
-                [ast_.SetComprehension(ast.body)],
+                # FIXME Needs to be a bag and not a set to account for duplicates, but this probably wont work...
+                [ast_.BagComprehension(ast.body)],
             )
         return None
 
