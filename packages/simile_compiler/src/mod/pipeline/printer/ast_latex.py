@@ -7,7 +7,7 @@ from src.mod.pipeline.printer.type_ import type_to_source
 from src.mod.pipeline.printer.ast_ import _ast_to_source
 from src.mod.pipeline.printer.precedence import Hierarchy
 from src.mod.pipeline.printer.error import SimilePrinterError
-from src.mod.pipeline.printer.block import BlockPrinter, BlockInside, Block
+from src.mod.pipeline.printer.block import BlockPrinter, BlockInside
 from src.mod.data.print.ast_ import (
     PrintAST,
     Text,
@@ -16,239 +16,262 @@ from src.mod.data.print.ast_ import (
     Line,
     Block,
 )
+from src.mod.data.helpers import insert_between
 
 
-class LatexPrinter(BlockPrinter):
-    # Latex commands
-    @classmethod
-    def _single_latex_operation(cls, op_name: str, op_value: str):
-        return f"\\{op_name}{{{op_value}}}"
-
-    @classmethod
-    def kw(cls, keyword: str) -> str:
-        return cls._single_latex_operation("kw", keyword)
-
-    @classmethod
-    def ty(cls, type: str) -> str:
-        return cls._single_latex_operation("ty", type)
-
-    @classmethod
-    def sy(cls, symbol: str) -> str:
-        return cls._single_latex_operation("sy", symbol)
-
-    @classmethod
-    def op(cls, operator: str) -> str:
-        return cls._single_latex_operation("op", operator)
-
-    @classmethod
-    def simexpr(cls, expr: str, with_parens: bool = False) -> str:
-        if with_parens:
-            expr = f"({expr})"
-        return cls._single_latex_operation("simexpr", expr)
-
-    @classmethod
-    def rewrite(cls, name: str, lh: str, rh: str, vars_in: str, vars_out: str, guards: str) -> str:
-        ret = f"\n\\rewrite{{{name}}}{{%"
-        ret += lh + "%\n}{%"
-        ret += rh + "%\n}{%"
-        ret += vars_in + "%\n}{%"
-        ret += vars_out + "%\n}{%"
-        ret += guards + "%\n}\n"
-        return ret
-
-    def _render_single_line(self, line: str, indent_level: int) -> str:
-        if not line:
-            return f"\\simlni{{0}}{{}}\n"
-        return f"\\simlni{{{indent_level}}}{{{line}}}\n"
-
-    def empty_block(self) -> None:
-        self.line(self.kw(ast_.ControlFlowOperator.SKIP.to_source()))
-
-    # Expr
-    def expr(self, ast: ast_.ASTNode, parent_ast: ast_.ASTNode | None = None, slot_of_parent: int = 0) -> str:
-        needs_parens = False
-        if parent_ast:
-            needs_parens = Hierarchy.needs_parens(ast, parent_ast, slot_of_parent)
-        return self.simexpr(self._expr(ast), needs_parens)
-
-    @singledispatchmethod
-    def _expr(self, ast: ast_.ASTNode) -> str:  # Really only ast_.Expr types are allowed but mypy complains...
-        raise SimilePrinterError(f"Missing _expr definition for AST type {type(ast)}", ast)
-
-    @_expr.register
-    def _(self, ast: ast_.Symbol | ast_.Identifier) -> str:
-        name = _ast_to_source(ast, 0)
-        # Convert numbered vars into a subscript
-        match = re.fullmatch(r"(.*?[A-Za-z])_?(\d+)", name)
-        base, digits = match.groups() if match else (name, "")
-        base = base.replace("_", r"\_")
-        subscript = f"$_{{{digits}}}$" if digits else ""
-        return self.sy(f"{base}{subscript}")
-
-    @_expr.register
-    def _(self, ast: ast_.True_ | ast_.False_ | ast_.None_) -> str:
-        return self.sy(_ast_to_source(ast, 0))
-
-    @_expr.register
-    def _(self, ast: ast_.Int | ast_.Float) -> str:
-        return ast.value
-
-    @_expr.register
-    def _(self, ast: ast_.String) -> str:
-        return f'\\text{{\\textquotedbl{{}}{ast.value}\\textquotedbl}}"'
-
-    @_expr.register
-    def _(self, ast: ast_.MapletIdentifier | ast_.MapletSymbol) -> str:
-        return f"{self.expr(ast.left, ast, 0)} \\mapsto {self.expr(ast.right, ast, 1)}"
-
-    @_expr.register
-    def _(self, ast: ast_.TupleIdentifier | ast_.TupleSymbol) -> str:
-        if len(ast.items) == 1:
-            return self.expr(ast.items[0], ast, 0)
-        return f"({', '.join(self.expr(item, ast, i) for i, item in enumerate(ast.items))})"
-
-    @_expr.register
-    def _(self, ast: ast_.BinaryOp | ast_.RelationOp) -> str:
-        left_str = self.expr(ast.left, ast, 0)
-        right_str = self.expr(ast.right, ast, 1)
-
-        if ast.op_type == ast_.BinaryOperator.EXPONENT:
-            return f"{left_str}^{{{right_str}}}"
-        return f"{left_str} {ast.op_type.to_latex_source()} {right_str}"
-
-    @_expr.register
-    def _(self, ast: ast_.UnaryOp) -> str:
-        if ast.op_type == ast_.UnaryOperator.INVERSE:
-            return f"{self.expr(ast.value, ast, 0)}{ast.op_type.to_latex_source()}"
-        return f"{ast.op_type.to_latex_source()}{self.expr(ast.value, ast, 0)}"
-
-    @_expr.register
-    def _(self, ast: ast_.ListOp) -> str:
-        if len(ast.items) == 0:
-            return ""
-        if len(ast.items) == 1:
-            return self.expr(ast.items[0], ast, 0)
-        return f" {ast.op_type.to_latex_source()} ".join(self.expr(item, ast, i) for i, item in enumerate(ast.items))
-
-    @_expr.register
-    def _(self, ast: ast_.Enumeration) -> str:
-        return f"{ast.op_type.to_latex_source()}{{{', '.join(self.expr(item, ast, i) for i, item in enumerate(ast.items))}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.TupleLiteral) -> str:
-        if len(ast.items) == 1:
-            return f"({self.expr(ast.items[0], ast, 0)},)"
-        return f"({', '.join(self.expr(item, ast, i) for i, item in enumerate(ast.items))})"
-
-    @_expr.register
-    def _(self, ast: ast_.Quantifier3) -> str:
-        quantifier_body = self._expr(ast.body)
-        cmd = ast.op_type.to_latex_source()
-        return f"{cmd}{quantifier_body}"
-
-    @_expr.register
-    def _(self, ast: ast_.QuantifierBody) -> str:
-        generators = ", ".join(self.expr(gen) for gen in ast.generators)
-        expr = self.expr(ast.expr, ast, 1)
-        return f"{{{generators}}}{{{expr}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.Generator) -> str:
-        generator = f"{self.expr(ast.identifiers, ast, 0)} \\in {self.expr(ast.set_, ast, 1)}"
-        if not isinstance(ast.predicate, ast_.True_):
-            generator += f" \\cdot {self.expr(ast.predicate, ast, 3)}"
-        return f"{{{generator}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.Fold) -> str:
-        init_accumulator = self._assignment(ast.accumulator_init)
-        body = self.expr(ast.body)
-        return f"\\Fold{{{init_accumulator}}}{{{body}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.Iter) -> str:
-        generators = ", ".join(self._expr(gen) for gen in ast.generators)
-        if isinstance(ast.body, ast_.Statements):
-            body = self._flat_statements(ast.body)  # FIXME allow for Iter to have full blocks
-        else:
-            body = self.expr(ast.body, ast, 1)
-        return_value = self.expr(ast.return_value, ast, 2)
-        return f"\\Iter{{{generators}}}{{{return_value}}}{{{body}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.IterGenerator) -> str:
-        assignments = "; ".join(self._assignment(assignment) for assignment in ast.assignments)
-        return f"{self._expr(ast.generator)} : {assignments}"
-
-    @_expr.register
-    def _(self, ast: ast_.LambdaDefIdentifier | ast_.LambdaDefSymbol) -> str:
-        params_str = ", ".join(map(lambda param: self.expr(param, ast, 0), ast.params))
-        predicate_str = self.expr(ast.predicate, ast, 1)
-        expression_str = self.expr(ast.expression, ast, 2)
-        return f"\\LambdaQ{{{params_str}}}{{{predicate_str}}}{{{expression_str}}}"
-
-    @_expr.register
-    def _(self, ast: ast_.Access) -> str:
-        return f"{self.expr(ast.record, ast, 0)}.{self.expr(ast.field, ast, 1)}"
-
-    @_expr.register
-    def _(self, ast: ast_.Call) -> str:
-        args_str = ", ".join(self.expr(arg, ast, 1) for arg in ast.args)
-        return f"{self.expr(ast.target, ast, 0)}({args_str})"
-
-    @_expr.register
-    def _(self, ast: ast_.Image) -> str:
-        args_str = ", ".join(self.expr(arg, ast, 1) for arg in ast.indices)
-        return f"{self.expr(ast.target, ast, 0)}[{args_str}]"
-
-    def _assignment(self, ast: ast_.Assignment) -> str:
-        if ast.choice_assignment:
-            return f"{self.expr(ast.target)} " + simexpr(":\\in") + f" {self.expr(ast.value, ast, 1)}"
-        return f"{self.expr(ast.target)} := {self.expr(ast.value, ast, 1)}"
-
-    def _flat_statements(self, ast: ast_.Statements) -> str:
-        # FIXME This will break on non-expr statements
-        return "; ".join(self.expr(stmt) for stmt in ast.items)
-
-    # TODO:
-    # - fill out the rest of the statements
-    # - figure out how to deal with multi-line expressions. right now, we are restricted to one line since each str should only have one line
-    #   perhaps there is a better way? Can we use another AST/IR dedicated for printing (that only knows about text-related things?)
-    # Idea for PrinterAST: Text(str) | Indent(PrinterAST) | Block(list[PrinterAST]) | Line(list[PrinterAST]) | Concat(list[PrinterAST])
-    # where Line elements can be broken vertically (all or nothing) and Concat elements must remain on one line
-
-    # Statements
-    def lower(self, ast: ast_.ASTNode) -> None: ...
+def _single_latex_operation(op_name: str, op_value: PrintAST) -> Concat:
+    # TODO take in separators here - ex this concat and the one in simexpr
+    # should have no spaces separating these items
+    return Concat([Text(f"\\{op_name}{{"), op_value, Text("}")])
 
 
-def simlnistart(indent: int) -> str:
-    return f"\n\\simlni{{{indent}}}{{"
+def kw(keyword: PrintAST) -> PrintAST:
+    return _single_latex_operation("kw", keyword)
 
 
-def simlni(line: str, indent: int) -> str:
-    return simlnistart(indent) + line + "}"
+def ty(type: PrintAST) -> PrintAST:
+    return _single_latex_operation("ty", type)
 
 
-def simexpr(expr: str, with_parens: bool = False) -> str:
+def sy(symbol: PrintAST) -> PrintAST:
+    return _single_latex_operation("sy", symbol)
+
+
+def op(operator: PrintAST) -> PrintAST:
+    return _single_latex_operation("op", operator)
+
+
+def simexpr(expr: PrintAST, with_parens: bool = False) -> PrintAST:
     if with_parens:
-        return f"\\simexpr{{({expr})}}"
-    return f"\\simexpr{{{expr}}}"
+        expr = Concat([Text("("), expr, Text(")")])
+    return _single_latex_operation("simexpr", expr)
 
 
-def rewrite(name: str, lh: str, rh: str, vars_in: str, vars_out: str, guards: str) -> str:
-    ret = ""
-    ret += f"\n\\rewrite{{{name}}}{{%"
-    ret += lh + "%\n"
-    ret += "}{%"
-    ret += rh + "%\n"
-    ret += "}{%"
-    ret += vars_in + "%\n"
-    ret += "}{%"
-    ret += vars_out + "%\n"
-    ret += "}{%"
-    ret += guards + "%\n"
-    ret += "}\n"
-    return ret
+def rewrite(name: PrintAST, lh: PrintAST, rh: PrintAST, vars_in: PrintAST, vars_out: PrintAST, guards: PrintAST) -> PrintAST:
+    return Block(
+        [
+            Concat([Text("\n\\rewrite{"), name, Text("}{%")]),
+            Concat([lh, Text("%\n}{%")]),
+            Concat([rh, Text("%\n}{%")]),
+            Concat([vars_in, Text("%\n}{%")]),
+            Concat([vars_out, Text("%\n}{%")]),
+            Concat([guards, Text("%\n}\n")]),
+        ]
+    )
+
+
+def expr(ast: ast_.ASTNode, parent_ast: ast_.ASTNode | None = None, slot_of_parent: int = 0) -> PrintAST:
+    needs_parens = False
+    if parent_ast:
+        needs_parens = Hierarchy.needs_parens(ast, parent_ast, slot_of_parent)
+    return simexpr(lower(ast), needs_parens)
+
+
+@singledispatch
+def lower(ast: ast_.ASTNode) -> PrintAST:
+    raise SimilePrinterError(f"Missing _expr definition for AST type {type(ast)}", ast)
+
+
+@lower.register
+def _(ast: ast_.Symbol | ast_.Identifier) -> PrintAST:
+    name = _ast_to_source(ast, 0)
+    # Convert numbered vars into a subscript
+    match = re.fullmatch(r"(.*?[A-Za-z])_?(\d+)", name)
+    base, digits = match.groups() if match else (name, "")
+    base = base.replace("_", r"\_")
+    subscript = f"$_{{{digits}}}$" if digits else ""
+    return sy(Text(f"{base}{subscript}"))
+
+
+@lower.register
+def _(ast: ast_.True_ | ast_.False_ | ast_.None_) -> PrintAST:
+    return sy(Text(_ast_to_source(ast, 0)))
+
+
+@lower.register
+def _(ast: ast_.Int | ast_.Float) -> PrintAST:
+    return Text(ast.value)
+
+
+@lower.register
+def _(ast: ast_.String) -> PrintAST:
+    return Text(f'\\text{{\\textquotedbl{{}}{ast.value}\\textquotedbl}}"')
+
+
+@lower.register
+def _(ast: ast_.MapletIdentifier | ast_.MapletSymbol) -> PrintAST:
+    left = expr(ast.left, ast, 0)
+    right = expr(ast.right, ast, 1)
+    return Concat([left, Text(" \\mapsto "), right])
+
+
+@lower.register
+def _(ast: ast_.TupleIdentifier | ast_.TupleSymbol) -> PrintAST:
+    if len(ast.items) == 1:
+        return expr(ast.items[0], ast, 0)
+    return Line(
+        [
+            Text("("),
+            # TODO group the comma with the elem before it
+            *insert_between(Text(", "), [expr(item, ast, i) for i, item in enumerate(ast.items)]),
+            Text(")"),
+        ]
+    )
+
+
+@lower.register
+def _(ast: ast_.BinaryOp | ast_.RelationOp) -> PrintAST:
+    left = expr(ast.left, ast, 0)
+    right = expr(ast.right, ast, 1)
+
+    if ast.op_type == ast_.BinaryOperator.EXPONENT:
+        return Concat([left, Text("^{"), right, Text("}")])
+    return Concat([left, Text(f" {ast.op_type.to_latex_source()} "), right])
+
+
+@lower.register
+def _(ast: ast_.UnaryOp) -> PrintAST:
+    if ast.op_type == ast_.UnaryOperator.INVERSE:
+        return Concat([expr(ast.value, ast, 0), Text(ast.op_type.to_latex_source())])
+    return Concat([Text(ast.op_type.to_latex_source()), expr(ast.value, ast, 0)])
+
+
+@lower.register
+def _(ast: ast_.ListOp) -> PrintAST:
+    if len(ast.items) == 0:
+        return Text("")
+    if len(ast.items) == 1:
+        return expr(ast.items[0], ast, 0)
+    return Concat(
+        insert_between(
+            Text(f" {ast.op_type.to_latex_source()} "),
+            [expr(item, ast, i) for i, item in enumerate(ast.items)],
+        )
+    )
+
+
+@lower.register
+def _(ast: ast_.Enumeration) -> PrintAST:
+    return f"{ast.op_type.to_latex_source()}{{{', '.join(expr(item, ast, i) for i, item in enumerate(ast.items))}}}"
+
+
+@lower.register
+def _(ast: ast_.TupleLiteral) -> PrintAST:
+    if len(ast.items) == 1:
+        return f"({expr(ast.items[0], ast, 0)},)"
+    return f"({', '.join(expr(item, ast, i) for i, item in enumerate(ast.items))})"
+
+
+@lower.register
+def _(ast: ast_.Quantifier3) -> PrintAST:
+    quantifier_body = self.lower(ast.body)
+    cmd = ast.op_type.to_latex_source()
+    return f"{cmd}{quantifier_body}"
+
+
+@lower.register
+def _(ast: ast_.QuantifierBody) -> PrintAST:
+    generators = ", ".join(expr(gen) for gen in ast.generators)
+    expr = expr(ast.expr, ast, 1)
+    return f"{{{generators}}}{{{expr}}}"
+
+
+@lower.register
+def _(ast: ast_.Generator) -> PrintAST:
+    generator = f"{expr(ast.identifiers, ast, 0)} \\in {expr(ast.set_, ast, 1)}"
+    if not isinstance(ast.predicate, ast_.True_):
+        generator += f" \\cdot {expr(ast.predicate, ast, 3)}"
+    return f"{{{generator}}}"
+
+
+@lower.register
+def _(ast: ast_.Fold) -> PrintAST:
+    init_accumulator = self._assignment(ast.accumulator_init)
+    body = expr(ast.body)
+    return f"\\Fold{{{init_accumulator}}}{{{body}}}"
+
+
+@lower.register
+def _(ast: ast_.Iter) -> PrintAST:
+    generators = ", ".join(self.lower(gen) for gen in ast.generators)
+    if isinstance(ast.body, ast_.Statements):
+        body = self._flat_statements(ast.body)  # FIXME allow for Iter to have full blocks
+    else:
+        body = expr(ast.body, ast, 1)
+    return_value = expr(ast.return_value, ast, 2)
+    return f"\\Iter{{{generators}}}{{{return_value}}}{{{body}}}"
+
+
+@lower.register
+def _(ast: ast_.IterGenerator) -> PrintAST:
+    assignments = "; ".join(self._assignment(assignment) for assignment in ast.assignments)
+    return f"{self.lower(ast.generator)} : {assignments}"
+
+
+@lower.register
+def _(ast: ast_.LambdaDefIdentifier | ast_.LambdaDefSymbol) -> PrintAST:
+    params_str = ", ".join(map(lambda param: expr(param, ast, 0), ast.params))
+    predicate_str = expr(ast.predicate, ast, 1)
+    expression_str = expr(ast.expression, ast, 2)
+    return f"\\LambdaQ{{{params_str}}}{{{predicate_str}}}{{{expression_str}}}"
+
+
+@lower.register
+def _(ast: ast_.Access) -> PrintAST:
+    return f"{expr(ast.record, ast, 0)}.{expr(ast.field, ast, 1)}"
+
+
+@lower.register
+def _(ast: ast_.Call) -> PrintAST:
+    args_str = ", ".join(expr(arg, ast, 1) for arg in ast.args)
+    return f"{expr(ast.target, ast, 0)}({args_str})"
+
+
+@lower.register
+def _(ast: ast_.Image) -> PrintAST:
+    args_str = ", ".join(expr(arg, ast, 1) for arg in ast.indices)
+    return f"{expr(ast.target, ast, 0)}[{args_str}]"
+
+
+def _assignment(self, ast: ast_.Assignment) -> PrintAST:
+    if ast.choice_assignment:
+        return f"{expr(ast.target)} " + simexpr(":\\in") + f" {expr(ast.value, ast, 1)}"
+    return f"{expr(ast.target)} := {expr(ast.value, ast, 1)}"
+
+
+def _flat_statements(self, ast: ast_.Statements) -> PrintAST:
+    # FIXME This will break on non-expr statements
+    return "; ".join(expr(stmt) for stmt in ast.items)
+
+
+# def simlnistart(indent: int) -> str:
+#     return f"\n\\simlni{{{indent}}}{{"
+
+
+# def simlni(line: str, indent: int) -> str:
+#     return simlnistart(indent) + line + "}"
+
+
+# def simexpr(expr: str, with_parens: bool = False) -> str:
+#     if with_parens:
+#         return f"\\simexpr{{({expr})}}"
+#     return f"\\simexpr{{{expr}}}"
+
+
+# def rewrite(name: str, lh: str, rh: str, vars_in: str, vars_out: str, guards: str) -> str:
+#     ret = ""
+#     ret += f"\n\\rewrite{{{name}}}{{%"
+#     ret += lh + "%\n"
+#     ret += "}{%"
+#     ret += rh + "%\n"
+#     ret += "}{%"
+#     ret += vars_in + "%\n"
+#     ret += "}{%"
+#     ret += vars_out + "%\n"
+#     ret += "}{%"
+#     ret += guards + "%\n"
+#     ret += "}\n"
+#     return ret
 
 
 def ast_to_latex_source(ast: ast_.ASTNode) -> str:

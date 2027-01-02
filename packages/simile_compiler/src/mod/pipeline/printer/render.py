@@ -107,4 +107,11 @@ class PrintASTRenderer:
                 raise SimilePrinterError(f"Expected Concat items to be a list of Text objects during normalization. Got {type(item)} of value {item} within list {concat_items}")
 
             concat_items_as_strs.append(item.value)
-        return " ".join(concat_items_as_strs)
+        return "".join(concat_items_as_strs)
+
+
+class LatexPrintASTRenderer(PrintASTRenderer):
+    def _render_single_line(self, line: str, indent_level: int) -> str:
+        if not line:
+            return f"\\simlni{{0}}{{}}\n"
+        return f"\\simlni{{{indent_level}}}{{{line}}}\n"
