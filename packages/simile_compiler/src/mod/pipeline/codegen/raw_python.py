@@ -6,7 +6,7 @@ from loguru import logger
 from src.mod.data import ast_, types, traits
 from src.mod.data.symbol_table import SymbolTable
 from src.mod.pipeline.analysis import SemanticAnalysis, base_symbol_table
-from src.mod.pipeline.printer import ast_to_source
+from src.mod.pipeline.printer import lower_to_source
 
 from src.mod.data.simrw import RAW_PYTHON_SIMILE_LIBRARY_NAME
 
@@ -260,7 +260,7 @@ class Printer:
 
     @singledispatchmethod
     def _print(self, ast: ast_.ASTNode, i: int) -> str:
-        raise NotImplementedError(f"Lowering not implemented for {type(ast)}: {ast_to_source(ast)}")
+        raise NotImplementedError(f"Lowering not implemented for {type(ast)}: {lower_to_source(ast)}")
 
     @_print.register
     def _(self, ast: ast_.Identifier, i: int) -> str:

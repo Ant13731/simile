@@ -9,9 +9,9 @@ from src.mod.data.simrw import (
 )
 from src.mod.pipeline.printer.type_ import type_to_source
 from src.mod.pipeline.printer.ast_ import (
-    ast_to_source,
+    lower_to_source,
     T,
-    _ast_to_source,
+    lower_to_source,
 )
 from src.mod.pipeline.printer.ast_latex import (
     lower_to_latex,
@@ -27,48 +27,43 @@ from src.mod.data.print import (
 )
 
 
-@_ast_to_source.register
+@lower_to_source.register
 def _(ast: SimrwRuleAST, indent: int) -> str:
-    vars_in = _ast_to_source(ast.vars_in, indent + 2)
+    vars_in = lower_to_source(ast.vars_in, indent + 2)
     if vars_in:
         vars_in = T * (indent + 1) + f"vars_in:\n{T * (indent + 2)}" + vars_in + "\n"
-    vars_out = _ast_to_source(ast.vars_out, indent + 2)
+    vars_out = lower_to_source(ast.vars_out, indent + 2)
     if vars_out:
         vars_out = T * (indent + 1) + f"vars_out:\n{T * (indent + 2)}" + vars_out + "\n"
-    rewrite = _ast_to_source(ast.rewrite, indent + 2)
+    rewrite = lower_to_source(ast.rewrite, indent + 2)
     rewrite = T * (indent + 1) + f"rewrite:\n{T * (indent + 2)}" + rewrite + "\n"
-    guards = _ast_to_source(ast.guards, indent + 2)
+    guards = lower_to_source(ast.guards, indent + 2)
     if guards:
         guards = T * (indent + 1) + f"when:\n{T * (indent + 2)}" + guards + "\n"
     return f"rule {ast.name}:\n{vars_in}{vars_out}{rewrite}{guards}"
 
 
-@_ast_to_source.register
+@lower_to_source.register
 def _(ast: Rewrite, indent: int) -> str:
-    left = _ast_to_source(ast.left, indent)
+    left = lower_to_source(ast.left, indent)
     if not isinstance(ast.right, ast_.None_):
-        right = _ast_to_source(ast.right, indent)
+        right = lower_to_source(ast.right, indent)
         return f"{left}\n{T * indent}~>\n{T * indent}{right}\n"
     return left + "\n"
 
 
-@_ast_to_source.register
+@lower_to_source.register
 def _(ast: Vars, indent: int) -> str:
-    return _ast_to_source(ast_.Statements([*ast.items]), indent)
+    return lower_to_source(ast_.Statements([*ast.items]), indent)
 
 
-@_ast_to_source.register
+@lower_to_source.register
 def _(ast: Guards, indent: int) -> str:
-    return _ast_to_source(ast_.Statements(ast.items), indent)
-
-
-def _section(body: str) -> str:
-    body = body.strip("\n")
-    return f"{{%\n{body}%\n}}" if body else "{}"
+    return lower_to_source(ast_.Statements(ast.items), indent)
 
 
 @lower_to_latex.register
-def _(ast: SimrwRuleAST, indent: int) -> PrintAST:
+def _(ast: SimrwRuleAST) -> PrintAST:
     lh = lower_to_latex(ast.rewrite.left)
     rh = lower_to_latex(ast.rewrite.right)
     vars_in = lower_to_latex(ast.vars_in)
@@ -76,7 +71,7 @@ def _(ast: SimrwRuleAST, indent: int) -> PrintAST:
     guards = lower_to_latex(ast.guards)
 
     return rewrite(
-        Text(ast.name),
+        ast.name,
         lh,
         rh,
         vars_in,
@@ -86,13 +81,8 @@ def _(ast: SimrwRuleAST, indent: int) -> PrintAST:
 
 
 @lower_to_latex.register
-def _(ast: Vars, indent: int) -> PrintAST:
+def _(ast: Vars | Guards) -> PrintAST:
     return lower_to_latex(ast_.Statements([*ast.items]))
-
-
-@lower_to_latex.register
-def _(ast: Guards, indent: int) -> PrintAST:
-    return lower_to_latex(ast_.Statements(ast.items))
 
 
 def simrw_to_source(rewrite_rule: SimrwRule) -> str:
@@ -108,10 +98,10 @@ def simrw_to_source(rewrite_rule: SimrwRule) -> str:
         ret += f"\n".join(add_prefix_whitespace(f"{var}: {type_to_source(type_).replace("_","000")}") for var, type_ in rewrite_rule.vars_in.items())
         ret += "\n"
     ret += T + f"rewrite:\n"
-    ret += f"{add_prefix_whitespace(ast_to_source(rewrite_rule.rewrite_left))}\n"
+    ret += f"{add_prefix_whitespace(lower_to_source(rewrite_rule.rewrite_left))}\n"
     if rewrite_rule.rewrite_right:
         ret += T * 2 + "~>\n"
-        ret += f"{add_prefix_whitespace(ast_to_source(rewrite_rule.rewrite_right))}\n"
+        ret += f"{add_prefix_whitespace(lower_to_source(rewrite_rule.rewrite_right))}\n"
     if rewrite_rule.guards:
         ret += T + "when:\n"
         ret += f"\n".join(add_prefix_whitespace(guard_condition_to_source(condition)) for condition in rewrite_rule.guards)

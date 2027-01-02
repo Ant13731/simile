@@ -46,7 +46,7 @@ class NestedStatementCollapseRule(RewriteRule):
         )
 
         return rewrite(
-            Text(self.name()),
+            self.name(),
             lower_to_latex(lh_ast),
             lower_to_latex(rh_ast),
             Text(""),

@@ -18,7 +18,7 @@ from src.mod.pipeline.optimizer.v2 import (
 )
 from src.mod.pipeline.parser import parse
 from src.mod.pipeline.analysis import semantic_analysis
-from src.mod.pipeline.printer import ast_to_source
+from src.mod.pipeline.printer import lower_to_source
 from src.mod.pipeline.codegen import lower_to_raw_python
 from src.mod.pipeline.printer import PrintASTRenderer, LatexPrintASTRenderer, lower_to_latex, SimilePrinterError
 from src.mod.data.print import (
@@ -75,9 +75,9 @@ class TestPrinter:
         logger.debug(f"Analyzing file {input_file}")
         analysis = semantic_analysis(ast)
         logger.debug(f"Rewriting file with phase {phase.name}")
-        logger.debug(f"Before:\n{ast_to_source(analysis.ast)}")
+        logger.debug(f"Before:\n{lower_to_source(analysis.ast)}")
         phase_applied_ast = phase.apply_phase(analysis.ast, analysis.type_synthesizer)
-        logger.debug(f"After:\n{ast_to_source(phase_applied_ast)}")
+        logger.debug(f"After:\n{lower_to_source(phase_applied_ast)}")
         analysis.ast = phase_applied_ast
         raw_python_output = lower_to_raw_python(analysis)
         logger.debug(f"Raw python output:\n{raw_python_output}")
@@ -97,9 +97,9 @@ class TestPrinter:
         logger.debug(f"Analyzing file {input_file}")
         analysis = semantic_analysis(ast)
         logger.debug(f"Rewriting file with phase {phase.name}")
-        logger.debug(f"Before:\n{ast_to_source(analysis.ast)}")
+        logger.debug(f"Before:\n{lower_to_source(analysis.ast)}")
         phase_applied_ast = phase.apply_phase(analysis.ast, analysis.type_synthesizer)
-        logger.debug(f"After:\n{ast_to_source(phase_applied_ast)}")
+        logger.debug(f"After:\n{lower_to_source(phase_applied_ast)}")
         analysis.ast = phase_applied_ast
         raw_python_output = lower_to_raw_python(analysis)
         logger.debug(f"Raw python output:\n{raw_python_output}")

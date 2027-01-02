@@ -5,7 +5,7 @@ from typing import Iterable
 
 from src.mod.data import ast_
 from src.mod.pipeline.printer.type_ import type_to_source
-from src.mod.pipeline.printer.ast_ import _ast_to_source
+from src.mod.pipeline.printer.ast_ import lower_to_source, render_ident_or_symbol_as_str, concat_to_each
 from src.mod.pipeline.printer.precedence import Hierarchy
 from src.mod.pipeline.printer.error import SimilePrinterError
 from src.mod.data.print.ast_ import (
@@ -47,10 +47,10 @@ def simexpr(expr: PrintAST, with_parens: bool = False) -> PrintAST:
     return _single_latex_operation("simexpr", expr)
 
 
-def rewrite(name: PrintAST, lh: PrintAST, rh: PrintAST, vars_in: PrintAST, vars_out: PrintAST, guards: PrintAST) -> PrintAST:
+def rewrite(name: str, lh: PrintAST, rh: PrintAST, vars_in: PrintAST, vars_out: PrintAST, guards: PrintAST) -> PrintAST:
     return Block(
         [
-            Concat([Text("\n\\rewrite{"), name, Text("}{%")]),
+            Concat([Text("\n\\rewrite{"), Text(name), Text("}{%")]),
             Concat([lh, Text("%\n}{%")]),
             Concat([rh, Text("%\n}{%")]),
             Concat([vars_in, Text("%\n}{%")]),
@@ -76,7 +76,7 @@ def lower_to_latex(ast: ast_.ASTNode) -> PrintAST:
 
 @lower_to_latex.register
 def _(ast: ast_.Symbol | ast_.Identifier) -> PrintAST:
-    name = _ast_to_source(ast, 0)
+    name = render_ident_or_symbol_as_str(ast)
     # Convert numbered vars into a subscript
     match = re.fullmatch(r"(.*?[A-Za-z])_?(\d+)", name)
     base, digits = match.groups() if match else (name, "")
@@ -87,7 +87,7 @@ def _(ast: ast_.Symbol | ast_.Identifier) -> PrintAST:
 
 @lower_to_latex.register
 def _(ast: ast_.True_ | ast_.False_ | ast_.None_) -> PrintAST:
-    return sy(Text(_ast_to_source(ast, 0)))
+    return sy(lower_to_source(ast))
 
 
 @lower_to_latex.register
@@ -105,21 +105,6 @@ def _(ast: ast_.MapletIdentifier | ast_.MapletSymbol) -> PrintAST:
     left = _expr(ast.left, ast, 0)
     right = _expr(ast.right, ast, 1)
     return Concat([left, Text(" \\mapsto "), right])
-
-
-def concat_to_each(item_to_add_at_end: PrintAST, elements: Iterable[PrintAST]) -> list[PrintAST]:
-    """Append a value to each element in the list, except to the last element.
-    Ex:
-    ```python
-    >>> concat_to_each(z, [])
-    []
-    >>> concat_to_each(z, [a])
-    [a]
-    >>> concat_to_each(z, [a, b])
-    [az, b]
-    ```
-    """
-    return map_by_2(lambda fst, snd: Concat([fst, snd]), insert_between(item_to_add_at_end, elements))
 
 
 @lower_to_latex.register
@@ -148,9 +133,10 @@ def _(ast: ast_.BinaryOp | ast_.RelationOp) -> PrintAST:
 
 @lower_to_latex.register
 def _(ast: ast_.UnaryOp) -> PrintAST:
+    _value = _expr(ast.value, ast, 0)
     if ast.op_type == ast_.UnaryOperator.INVERSE:
-        return Concat([_expr(ast.value, ast, 0), Text(ast.op_type.to_latex_source())])
-    return Concat([Text(ast.op_type.to_latex_source()), _expr(ast.value, ast, 0)])
+        return Concat([_value, Text(ast.op_type.to_latex_source())])
+    return Concat([Text(ast.op_type.to_latex_source()), _value])
 
 
 @lower_to_latex.register
@@ -158,7 +144,7 @@ def _(ast: ast_.ListOp) -> PrintAST:
     if len(ast.items) == 0:
         return Text("")
     if len(ast.items) == 1:
-        return _expr(ast.items[0], ast, 0)
+        return _expr(ast.items[0])
     return Concat(
         insert_between(
             Text(f" {ast.op_type.to_latex_source()} "),
@@ -182,7 +168,6 @@ def _(ast: ast_.TupleLiteral) -> PrintAST:
         [
             Text("("),
             *concat_to_each(Text(", "), lowered_elements),
-            # TODO group the comma with the elem before it
             Text(")"),
         ]
     )

@@ -87,7 +87,7 @@ class QuantifierLoweringRewriteRule(RewriteRule):
             )
             rendered_rewrites.append(
                 rewrite(
-                    Text(f"{self.name()}_{self.quantification_op_lookup[op]}"),
+                    f"{self.name()}_{self.quantification_op_lookup[op]}",
                     lower_to_latex(lh_ast),
                     lower_to_latex(rh_ast),
                     lower_to_latex(vars_in),

@@ -10,7 +10,7 @@ import pytest
 from src.mod.data.ast_ import ASTNode
 from src.mod.data import ast_
 from src.mod.pipeline.parser import parse
-from src.mod.pipeline.printer import ast_to_source
+from src.mod.pipeline.printer import lower_to_source
 from src.mod.data.standard_library import STANDARD_LIBRARY_FILES
 from tests.mod.examples import EXAMPLES_FILES
 
@@ -46,7 +46,7 @@ from src.mod.data.print import (
 def round_trip_parse(source: str) -> ASTNode:
     """Parse the source code, convert the AST back to source code, and parse it again."""
     ast = parse(source, Path("test_source_file_path"))
-    source_from_ast = ast_to_source(ast)
+    source_from_ast = lower_to_source(ast)
     return parse(source_from_ast, Path("test_source_file_path"))
 
 
@@ -151,7 +151,7 @@ class TestSimileFiles:
         with open(source_path, "r", encoding="utf-8") as f:
             source = f.read()
         ast = parse(source, source_path)
-        source_from_ast = ast_to_source(ast)
+        source_from_ast = lower_to_source(ast)
         round_trip_ast = parse(source_from_ast, source_path)
         assert ast == round_trip_ast
 
@@ -233,7 +233,7 @@ class TestPrecedencePrinterOrder:
         except Exception as e:
             pytest.skip(f"Failed to parse original input: {source}. Got {e}")
 
-        source_from_ast = ast_to_source(ast)
+        source_from_ast = lower_to_source(ast)
         round_trip_ast = parse(source_from_ast, Path("test_source_file_path"))
         assert ast == round_trip_ast
 
@@ -245,7 +245,7 @@ class TestPrecedencePrinterOrder:
         except Exception as e:
             pytest.skip(f"Failed to parse original input: {source}. Got {e}")
 
-        source_from_ast = ast_to_source(ast)
+        source_from_ast = lower_to_source(ast)
         round_trip_ast = parse(source_from_ast, Path("test_source_file_path"))
         assert ast == round_trip_ast
 
@@ -257,7 +257,7 @@ class TestPrecedencePrinterOrder:
         except Exception as e:
             pytest.skip(f"Failed to parse original input: {source}. Got {e}")
 
-        source_from_ast = ast_to_source(ast)
+        source_from_ast = lower_to_source(ast)
         round_trip_ast = parse(source_from_ast, Path("test_source_file_path"))
         assert ast == round_trip_ast
 

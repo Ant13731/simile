@@ -30,14 +30,14 @@ class RewriteRule:
     num_matches_applied: int = 0
 
     def apply(self, ast: ast_.ASTNode, type_synthesizer: TypeSynthesizer) -> ast_.ASTNode | None:
-        from src.mod.pipeline.printer.ast_ import ast_to_source
+        from src.mod.pipeline.printer.ast_ import lower_to_source
 
         self.num_matches_attempted += 1
-        logger.debug(f"Applying rewrite rule {self.name()} to AST: {ast_to_source(ast)}")
+        logger.debug(f"Applying rewrite rule {self.name()} to AST: {lower_to_source(ast)}")
         result = self._apply(ast, type_synthesizer)
         if result is not None:
             self.num_matches_applied += 1
-            logger.debug(f"Rewrite rule result: {ast_to_source(result)}")
+            logger.debug(f"Rewrite rule result: {lower_to_source(result)}")
 
         return result
 

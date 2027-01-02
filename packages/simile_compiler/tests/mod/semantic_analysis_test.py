@@ -8,7 +8,7 @@ from src.mod.data import ast_
 from src.mod.pipeline.parser import parse
 from src.mod.pipeline.analysis import SemanticAnalysis, semantic_analysis, make_symbol_table
 from src.mod.data.standard_library import STANDARD_LIBRARY_FILES
-from src.mod.pipeline.printer import ast_to_source
+from src.mod.pipeline.printer import lower_to_source
 
 from tests.mod.printer_test import round_trip_parse
 from tests.mod.examples import EXAMPLES_FILES
@@ -50,7 +50,7 @@ class TestSimileFiles:
         ast = parse(source, source_path)
         logger.debug(f"Analyzing file {source_path}")
         analysis = semantic_analysis(ast, False)
-        source_from_ast = ast_to_source(analysis.ast)
+        source_from_ast = lower_to_source(analysis.ast)
         assert source_from_ast is not None
 
     @pytest.mark.parametrize("source_path", EXAMPLES_FILES)
@@ -60,5 +60,5 @@ class TestSimileFiles:
         ast = parse(source, source_path)
         logger.debug(f"Analyzing file {source_path}")
         analysis = semantic_analysis(ast)
-        source_from_ast = ast_to_source(analysis.ast)
+        source_from_ast = lower_to_source(analysis.ast)
         assert source_from_ast is not None

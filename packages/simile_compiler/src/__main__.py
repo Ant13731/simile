@@ -15,7 +15,7 @@ from src.mod.pipeline.optimizer.v2 import (
 
 from src.mod.pipeline.scanner import scan
 from src.mod.pipeline.parser import parse, parse_simrw
-from src.mod.pipeline.printer import ast_to_source, simrw_to_source, lower_to_latex, PrintASTRenderer, LatexPrintASTRenderer
+from src.mod.pipeline.printer import lower_to_source, simrw_to_source, lower_to_latex, PrintASTRenderer, LatexPrintASTRenderer
 from src.mod.pipeline.analysis import SemanticAnalysis, semantic_analysis, base_symbol_table
 from src.mod.pipeline.optimizer.v2 import lower_for_raw_python, optimize
 from src.mod.pipeline.codegen import lower_to_raw_python
@@ -118,7 +118,7 @@ def main_simile(source: str, args: argparse.Namespace) -> str:
 
     match args.output_as:
         case "raw_simile_ast":
-            return ast_to_source(ast)
+            return lower_to_source(ast)
         case "latex":
             try:
                 return LatexPrintASTRenderer.render(lower_to_latex(ast))
@@ -133,10 +133,10 @@ def main_simile(source: str, args: argparse.Namespace) -> str:
             lowered_raw_semantic_analysis = lower_for_raw_python(sem_analysis)
             return lower_to_raw_python(lowered_raw_semantic_analysis)
         case "raw_simile":
-            return ast_to_source(sem_analysis.ast)
+            return lower_to_source(sem_analysis.ast)
         case "simile":
             optimized_ast = optimize(sem_analysis)
-            return ast_to_source(optimized_ast)
+            return lower_to_source(optimized_ast)
         case _:
             raise NotImplementedError(f"Output format {args.output_as} not supported (yet)")
 
@@ -145,7 +145,7 @@ def main_simrw(source: str, args: argparse.Namespace) -> str:
     asts = parse_simrw(source)
     match args.output_as:
         case "raw_simile_ast":
-            return "\n".join(list(map(ast_to_source, asts)))
+            return "\n".join(list(map(lower_to_source, asts)))
         case "latex":
             try:
                 return "".join((LatexPrintASTRenderer.render(lower_to_latex(ast)) for ast in asts))

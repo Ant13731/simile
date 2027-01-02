@@ -27,22 +27,22 @@ class StructureMatcher:
 
     @_match.register
     def _(self, against: ast_.Identifier, ast: ast_.ASTFieldChildren) -> bool:
-        from src.mod.pipeline.printer.ast_ import ast_to_source
+        from src.mod.pipeline.printer.ast_ import lower_to_source
 
         if not isinstance(ast, ast_.ASTNode):
             return False
-        logger.debug(f"Matching against identifier: {against.name} with AST: {ast_to_source(ast)}")
+        logger.debug(f"Matching against identifier: {against.name} with AST: {lower_to_source(ast)}")
         if against.name not in self.match_identifier_names:
             return False
         if against.name not in self._matched_so_far:
             self._matched_so_far[against.name] = ast
-            logger.debug(f"Matched identifier: {against.name} to AST: {ast_to_source(ast)}")
+            logger.debug(f"Matched identifier: {against.name} to AST: {lower_to_source(ast)}")
 
         return self._matched_so_far[against.name] == ast
 
     @_match.register
     def _(self, against: ast_.Statements, ast: ast_.ASTFieldChildren) -> bool:
-        from src.mod.pipeline.printer.ast_ import ast_to_source
+        from src.mod.pipeline.printer.ast_ import lower_to_source
 
         statements_to_match = len(against.items)
         if statements_to_match == 1:
@@ -63,11 +63,11 @@ class StructureMatcher:
 
     @_match.register
     def _(self, against: ast_.ASTNode, ast: ast_.ASTFieldChildren) -> bool:
-        from src.mod.pipeline.printer.ast_ import ast_to_source
+        from src.mod.pipeline.printer.ast_ import lower_to_source
 
         if not isinstance(ast, ast_.ASTNode):
             return False
-        logger.debug(f"Matching against ASTNode: {ast_to_source(against)} with AST: {ast_to_source(ast)}")
+        logger.debug(f"Matching against ASTNode: {lower_to_source(against)} with AST: {lower_to_source(ast)}")
         # Use a purely structural match, but at least one side must be a subclass or eq to the other
         if not issubclass(type(against), type(ast)) and not issubclass(type(ast), type(against)):
             return False
@@ -75,11 +75,11 @@ class StructureMatcher:
 
     @_match.register
     def _(self, against: list, ast: ast_.ASTFieldChildren) -> bool:
-        from src.mod.pipeline.printer.ast_ import ast_to_source
+        from src.mod.pipeline.printer.ast_ import lower_to_source
 
         if not isinstance(ast, list):
             return False
-        logger.debug(f"Matching against list: {against} with AST: {list(map(lambda a: ast_to_source(a) if isinstance(a, ast_.ASTNode) else a, ast))}")
+        logger.debug(f"Matching against list: {against} with AST: {list(map(lambda a: lower_to_source(a) if isinstance(a, ast_.ASTNode) else a, ast))}")
         if len(against) != len(ast):
             return False
         for against_item, ast_item in zip(against, ast):

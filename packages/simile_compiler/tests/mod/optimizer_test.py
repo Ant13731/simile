@@ -19,7 +19,7 @@ from src.mod.pipeline.optimizer.v2 import (
 )
 from src.mod.pipeline.parser import parse
 from src.mod.pipeline.analysis import PopulateSymbolTable, TypeSynthesizer, semantic_analysis
-from src.mod.pipeline.printer import ast_to_source
+from src.mod.pipeline.printer import lower_to_source
 
 from tests.mod.examples import EXAMPLES_FILES
 from tests.mod.helpers import profiler
@@ -96,10 +96,10 @@ class TestRewritePhase:
     def test_simile_file_passes_rewrite_phase_without_exceptions_standard_library(self, phase: RewritePhase):
         analysis = semantic_analysis(ast_.Start(ast_.Statements([]), ""))
         logger.debug(f"Rewriting file with phase {phase.name}")
-        logger.debug(f"Before:\n{ast_to_source(analysis.ast)}")
+        logger.debug(f"Before:\n{lower_to_source(analysis.ast)}")
         with profiler() as p:
             phase_applied_ast = phase.apply_phase(analysis.ast, analysis.type_synthesizer)
-        logger.debug(f"After:\n{ast_to_source(phase_applied_ast)}")
+        logger.debug(f"After:\n{lower_to_source(phase_applied_ast)}")
 
     @pytest.mark.parametrize("input_file", EXAMPLES_FILES)
     @pytest.mark.parametrize("phase", TESTING_PHASES)
@@ -110,9 +110,9 @@ class TestRewritePhase:
         logger.debug(f"Analyzing file {input_file}")
         analysis = semantic_analysis(ast)
         logger.debug(f"Rewriting file with phase {phase.name}")
-        logger.debug(f"Before:\n{ast_to_source(analysis.ast)}")
+        logger.debug(f"Before:\n{lower_to_source(analysis.ast)}")
         phase_applied_ast = phase.apply_phase(analysis.ast, analysis.type_synthesizer)
-        logger.debug(f"After:\n{ast_to_source(phase_applied_ast)}")
+        logger.debug(f"After:\n{lower_to_source(phase_applied_ast)}")
 
     def test_phase_application(self):
         symbol_table = SymbolTable()
@@ -122,7 +122,7 @@ class TestRewritePhase:
         type_synthesizer = TypeSynthesizer(symbol_table)
 
         ast_after_rewrite = test_ast_rewrite_phase.apply_phase(test_ast_input, type_synthesizer)
-        logger.debug(f"Before: {ast_to_source(test_ast_input)}")
-        logger.debug(f"After: {ast_to_source(ast_after_rewrite)}")
-        logger.debug(f"Expected: {ast_to_source(test_ast_expected)}")
+        logger.debug(f"Before: {lower_to_source(test_ast_input)}")
+        logger.debug(f"After: {lower_to_source(ast_after_rewrite)}")
+        logger.debug(f"Expected: {lower_to_source(test_ast_expected)}")
         assert ast_after_rewrite == test_ast_expected
