@@ -369,14 +369,6 @@ class ControlFlowOperator(Enum):
         }
         return pretty_print_lookup.get(self, self.name)
 
-    def to_latex_source(self) -> str:
-        pretty_print_lookup = {
-            ControlFlowOperator.BREAK: "\\kw{{break}}",
-            ControlFlowOperator.CONTINUE: "\\kw{{continue}}",
-            ControlFlowOperator.SKIP: "\\kw{{skip}}",
-        }
-        return pretty_print_lookup.get(self, self.name)
-
 
 class CollectionOperator(Enum):
     """Collection operators in Simile."""

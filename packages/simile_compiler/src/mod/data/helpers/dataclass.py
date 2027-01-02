@@ -157,14 +157,6 @@ def dataclass_find_and_replace(
         return traversal_target
 
 
-def flatten(xss: Iterable[Iterable[T]]) -> list[T]:
-    return [x for xs in xss for x in xs]
-
-
-def insert_between(separator: T, elements: Iterable[T]) -> list[T]:
-    return [x for elem in elements for x in (elem, separator)][:-1]
-
-
 # def find_and_replace(
 #     traversal_target: Any,
 #     rewrite_func: Callable[[Any], Any | None],

@@ -59,6 +59,11 @@
 
 
 \makeatletter
+\newcommand{\Fold}[1]{%
+  \@ifnextchar\bgroup
+    {\Fold@three{#1}}
+    {\texttt{fold } #1}%
+}
 \newcommand{\Fold}[3]{%
   \@ifnextchar\bgroup
     {\Fold@four{#1}{#2}{#3}}
@@ -70,6 +75,11 @@
 \makeatother
 
 \makeatletter
+\newcommand{\Fold}[1]{%
+  \@ifnextchar\bgroup
+    {\Fold@two{#1}}
+    {\texttt{iter } #1}%
+}
 \newcommand{\Iter}[2]{%
   \@ifnextchar\bgroup
     {\Iter@three{#1}{#2}}
