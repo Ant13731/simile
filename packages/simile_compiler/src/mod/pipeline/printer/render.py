@@ -1,4 +1,5 @@
 from functools import singledispatch, singledispatchmethod
+from loguru import logger
 
 from src.mod.data.print.ast_ import (
     PrintAST,
@@ -19,20 +20,46 @@ class PrintASTRenderer:
         return "    " * indent_level + line
 
     def render(self, ast: PrintAST) -> str:
-        ast = self.normalize(ast)
-        if not isinstance(ast, Block):
-            raise NotImplementedError
-        ret = ""
-        for item in ast.items:
-            indent_level = 0
-            while isinstance(item, Indent):
-                indent_level += 1
-                item = item.value
-            if not isinstance(item, Text):
-                raise SimilePrinterError(f"Text is not in expected normalized form. Found a non-text non-indent object within a Block. Item: {item}. Full normalized ast: {ast}")
+        # ast = self.normalize(ast)
+        # if not isinstance(ast, Block):
+        #     raise NotImplementedError
 
-            ret += self._render_single_line(item.value, indent_level)
-        return ret
+        rendered_lines = []
+        ast_as_lines = self._lines(ast)
+        for line, indent_level in ast_as_lines:
+            # indent_level = 0
+            # while isinstance(item, Indent):
+            #     indent_level += 1
+            #     item = item.value
+            # if not isinstance(item, Text):
+            #     raise SimilePrinterError(f"Text is not in expected normalized form. Found a non-text non-indent object within a Block. Item: {item}. Full normalized ast: {ast}")
+
+            rendered_lines.append(self._render_single_line(line, indent_level))
+        return "\n".join(rendered_lines)
+
+    def _lines(self, ast: PrintAST, indent_level: int = 0) -> list[tuple[str, int]]:
+        match ast:
+            case Text(value):
+                return [(value, indent_level)]
+            case Indent(value):
+                return self._lines(value, indent_level + 1)
+            case Block(items):
+                return [l for i in items for l in self._lines(i, indent_level)]
+            case Concat(items) | Line(items):  # Treat Line as Concat for now to keep things simple
+                rendered_items: list[tuple[str, int]] = []
+                for item in items:
+                    rendered_item = self._lines(item, indent_level)
+                    if rendered_items and rendered_item:
+                        last_rendered_item, last_rendered_indentation = rendered_items.pop()
+                        first_of_rendered_item, _ = rendered_item.pop(0)
+                        rendered_items.append((last_rendered_item + first_of_rendered_item, last_rendered_indentation))
+
+                    rendered_items.extend(rendered_item)
+
+                if not rendered_items:  # This is just a blank line
+                    return [("", indent_level)]
+                return rendered_items
+        raise SimilePrinterError(f"Missing PrintAST-to-lines definition for {type(ast)}. Value: {ast}")
 
     def normalize(self, ast: PrintAST) -> PrintAST:
         self.run_normalization = True
@@ -47,48 +74,45 @@ class PrintASTRenderer:
             case Text(_):
                 return ast
             case Indent(Block(items)):
-                _block_items: list[PrintAST] = []
-                for item in items:
-                    _block_items.append(Indent(self._normalize(item)))
-                return Block(_block_items)
-            case Indent(_):
-                return Indent(self._normalize(ast))
+                self.run_normalization = True
+                return Block([Indent(self._normalize(item)) for item in items])
+            case Indent(value):
+                return Indent(self._normalize(value))
             case Line(items):
                 return self._normalize(Concat(items))
+            case Concat([Indent(value), *rest]):
+                return Indent(self._normalize(Concat([value, *rest])))
             case Concat(items):
                 if len(items) == 0:
                     return Text("")
 
-                concat_items = []
-                for item in items[:-1]:
+                items_pre_block: list[PrintAST] = []
+                items_post_block: list[PrintAST] = []
+                block_item = None
+                for item in items:
                     normalized_item = self._normalize(item)
-                    if isinstance(normalized_item, Block):
-                        raise SimilePrinterError(f"Unexpected block entry in concat: {item} within {ast}")
-                    if isinstance(normalized_item, Concat):
-                        concat_items.extend(normalized_item.items)
+                    if isinstance(normalized_item, Block) and block_item is None:
+                        block_item = normalized_item
+                        continue
+
+                    if block_item is None:
+                        items_pre_block.append(normalized_item)
                     else:
-                        concat_items.append(normalized_item)
+                        items_post_block.append(normalized_item)
+                if block_item is not None:
+                    if len(block_item.items) == 0:
+                        logger.warning(f"Block item was empty within Concat object. Pre-block: {items_pre_block}. Post-block: {items_post_block}")
+                        return self._normalize(Concat(items_pre_block + items_post_block))
+                    if len(block_item.items) == 1:  # A block with one value is just a line/concat, so simplify
+                        return self._normalize(Concat([*items_pre_block, block_item.items[0], *items_post_block]))
+                    block_item.items[0] = Concat([*items_pre_block, block_item.items[0]])
+                    block_item.items[-1] = Concat([block_item.items[-1], *items_post_block])
+                    return self._normalize(block_item)  # Normalize with the block item on the outside of the Concat
 
-                final_item = self._normalize(items[-1])
-                if not isinstance(final_item, Block):
-                    if isinstance(final_item, Concat):
-                        concat_items.extend(final_item.items)
-                    else:
-                        concat_items.append(final_item)
+                # If block item is none, then all values should be in items_pre_block
+                concat_as_str = self.flattened_concat_items_to_str(items_pre_block)
+                return Text(concat_as_str)
 
-                    # Normalize concats to a text when all top levels are eliminated
-                    concat_as_str = self.flattened_concat_items_to_str(concat_items)
-                    return Text(concat_as_str)
-                    # return Concat(concat_items)
-
-                if len(final_item.items) == 0:
-                    return Concat(concat_items)
-
-                # The final item is a Block
-                concat_items.append(final_item.items[0])
-                rest_of_block_items = final_item.items[1:]
-                self.run_normalization = True
-                return Block([Concat(concat_items), *rest_of_block_items])
             case Block(items):
                 _items = []
                 for item in items:

@@ -225,8 +225,14 @@ def _(ast: ast_.Iter) -> PrintAST:
         body = lower(ast.body)  # For bodies that need full blocks
         return Block(
             [
-                _single_latex_operation("Iter", Concat([*generators, Text(" \\rightarrow "), return_value])),
+                Concat(
+                    [
+                        Text("("),
+                        _single_latex_operation("Iter", Concat([*generators, Text(" \\rightarrow "), return_value])),
+                    ]
+                ),
                 Indent(body),
+                Text(")"),
             ]
         )
     else:
