@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from loguru import logger
 import itertools
+from copy import deepcopy
 
 import pytest
 
@@ -30,6 +31,15 @@ from tests.mod.parser_test import (
     start_with_body,
     start_with_statements,
     normalize_source,
+)
+from src.mod.pipeline.printer import PrintASTRenderer, LatexPrintASTRenderer, lower_to_latex, SimilePrinterError
+from src.mod.data.print import (
+    PrintAST,
+    Text,
+    Indent,
+    Concat,
+    Line,
+    Block,
 )
 
 
@@ -250,3 +260,191 @@ class TestPrecedencePrinterOrder:
         source_from_ast = ast_to_source(ast)
         round_trip_ast = parse(source_from_ast, Path("test_source_file_path"))
         assert ast == round_trip_ast
+
+
+class TestPrinterRenderer:
+    CASES: dict[str, tuple[PrintAST, str]] = {
+        # Basics
+        "root_text": (Text("a"), "a"),
+        "two_lines": (Block([Text("a"), Text("b")]), "a\nb"),
+        "blank_line": (Block([Text("a"), Text(""), Text("b")]), "a\n\nb"),
+        "nested_blocks_flatten": (
+            Block(
+                [
+                    Block([Text("a"), Text("b")]),
+                    Text("c"),
+                ]
+            ),
+            "a\nb\nc",
+        ),
+        "empty_block_adds_no_line": (
+            Block(
+                [
+                    Text("a"),
+                    Block([]),
+                    Text("b"),
+                ]
+            ),
+            "a\nb",
+        ),
+        # Indentation
+        "indent_text": (Block([Indent(Text("a"))]), "    a"),
+        "double_indent": (Block([Indent(Indent(Text("a")))]), "        a"),
+        "indent_block": (
+            Block(
+                [
+                    Indent(Block([Text("a"), Text("b")])),
+                ]
+            ),
+            "    a\n    b",
+        ),
+        "header_and_body": (
+            Block(
+                [
+                    Text("if x:"),
+                    Indent(Text("y")),
+                ]
+            ),
+            "if x:\n    y",
+        ),
+        "nested_compound": (
+            Block(
+                [
+                    Text("if x:"),
+                    Indent(Block([Text("if y:"), Indent(Text("z"))])),
+                    Text("w"),
+                ]
+            ),
+            "if x:\n    if y:\n        z\nw",
+        ),
+        "indent_does_not_pad_blank_line": (
+            Block(
+                [
+                    Indent(
+                        Block(
+                            [
+                                Text("a"),
+                                Text(""),
+                                Text("b"),
+                            ]
+                        )
+                    )
+                ]
+            ),
+            "    a\n\n    b",
+        ),
+        # Concat and Line
+        "concat_has_no_separator": (
+            Concat(
+                [
+                    Text("f"),
+                    Text("("),
+                    Text("x"),
+                    Text(")"),
+                ]
+            ),
+            "f(x)",
+        ),
+        "nested_concat": (
+            Concat(
+                [
+                    Text("a"),
+                    Concat(
+                        [
+                            Text(".."),
+                            Text("b"),
+                        ]
+                    ),
+                ]
+            ),
+            "a..b",
+        ),
+        "empty_concat": (Concat([]), ""),
+        "short_line_stays_flat": (
+            Line(
+                [
+                    Text("x"),
+                    Text(" = "),
+                    Text("1"),
+                ]
+            ),
+            "x = 1",
+        ),
+        # Blocks inside Concat
+        "concat_trailing_block": (
+            Concat(
+                [
+                    Text("a"),
+                    Block(
+                        [
+                            Text("b"),
+                            Text("c"),
+                        ]
+                    ),
+                ]
+            ),
+            "ab\nc",
+        ),
+        "concat_suffix_after_block": (
+            Concat(
+                [
+                    Text("("),
+                    Block(
+                        [
+                            Text("a"),
+                        ]
+                    ),
+                    Text(")"),
+                ]
+            ),
+            "(a)",
+        ),
+        "concat_multiline_block_then_suffix": (
+            Concat(
+                [
+                    Text("("),
+                    Block(
+                        [
+                            Text("a"),
+                            Indent(Text("b")),
+                        ]
+                    ),
+                    Text(")"),
+                ]
+            ),
+            "(a\n    b)",
+        ),
+        "indented_concat_with_block": (
+            Block(
+                [
+                    Indent(
+                        Concat(
+                            [
+                                Text("a"),
+                                Block([Text("b"), Text("c")]),
+                            ]
+                        )
+                    ),
+                ]
+            ),
+            "    ab\n    c",
+        ),
+    }
+
+    @pytest.mark.parametrize("ast, expected", CASES.values(), ids=CASES.keys())
+    def test_render_print_ast_renderer(self, ast: PrintAST, expected: str) -> None:
+        assert PrintASTRenderer.render(ast) == expected
+
+    def test_render_does_not_mutate_input(self) -> None:
+        ast = Block([Text("if x:"), Indent(Block([Concat([Text("y"), Text("z")])]))])
+        original = deepcopy(ast)
+        PrintASTRenderer.render(ast)
+        assert ast == original
+
+    def test_unknown_node_raises(self) -> None:
+        with pytest.raises(SimilePrinterError):
+            PrintASTRenderer.render(Block([PrintAST()]))
+
+    @pytest.mark.parametrize("ast, expected", CASES.values(), ids=CASES.keys())
+    def test_latex_renderer_does_not_throw(self, ast: PrintAST, expected: str) -> None:
+        assert LatexPrintASTRenderer.render(ast)

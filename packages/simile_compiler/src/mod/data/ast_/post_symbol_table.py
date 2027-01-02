@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Generic, TypeAlias, TypeVar, overload, TYPE_CHECKING
 
 from src.mod.data.ast_.base import ASTNode
-from src.mod.data.helpers.dataclass import flatten
+from src.mod.data.helpers import flatten
 from src.mod.data.symbol_table.entry import SymbolTableIdentifierEntry
 
 if TYPE_CHECKING:

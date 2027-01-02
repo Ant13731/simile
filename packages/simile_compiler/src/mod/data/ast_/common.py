@@ -5,7 +5,7 @@ from warnings import deprecated
 from pathlib import Path
 
 
-from src.mod.data.helpers.dataclass import flatten
+from src.mod.data.helpers import flatten
 from src.mod.data.ast_.base import ASTNode
 from src.mod.data.ast_.pre_symbol_table import (
     Identifier,

@@ -11,6 +11,7 @@ from src.mod.data import ast_
 
 from src.mod.data.simrw.structure_matcher import StructureMatcher
 from src.mod.data.simrw.guard_condition import PatternMatchVars, GuardCondition, GUARD_CONDITIONS
+from src.mod.data.print import PrintAST
 
 if TYPE_CHECKING:
     from src.mod.pipeline.analysis.type_synthesizer import TypeSynthesizer
@@ -51,7 +52,7 @@ class RewriteRule:
         RewriteRule.rewrite_var_counter += 1
         return f"simrw_var_{RewriteRule.rewrite_var_counter}"
 
-    def to_latex(self) -> str:
+    def to_latex(self) -> PrintAST:
         raise NotImplementedError(f"RewriteRule to latex not implemented for {type(self)}")
 
 
@@ -120,10 +121,10 @@ class SimrwRule(RewriteRule):
         logger.info(f"Rewrite rule {self.name()} applied successfully")
         return replacement_ast
 
-    def to_latex(self) -> str:
-        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source
+    def to_latex(self) -> PrintAST:
+        from src.mod.pipeline.printer.ast_latex import lower_to_latex
 
         if self._raw_ast is None:
             raise ValueError(f"Simrw Rule {self.name()} has no raw_ast value. Full rule is: {self}")
 
-        return ast_to_latex_source(self._raw_ast)
+        return lower_to_latex(self._raw_ast)

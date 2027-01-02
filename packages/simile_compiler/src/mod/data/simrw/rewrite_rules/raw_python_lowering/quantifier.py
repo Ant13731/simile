@@ -3,9 +3,19 @@ from typing import Any, Callable, Sequence, ClassVar
 
 
 from src.mod.data import ast_
+from src.mod.data.helpers import insert_between
 from src.mod.data.simrw.rewrite_rule import RewriteRule, RewriteRuleError
+from src.mod.data.simrw.ast_ import Vars
 
 from src.mod.pipeline.analysis.type_synthesizer import TypeSynthesizer
+from src.mod.data.print import (
+    PrintAST,
+    Text,
+    Indent,
+    Concat,
+    Line,
+    Block,
+)
 
 
 class QuantifierLoweringRewriteRule(RewriteRule):
@@ -34,8 +44,8 @@ class QuantifierLoweringRewriteRule(RewriteRule):
             )
         return None
 
-    def to_latex(self) -> str:
-        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni, rewrite
+    def to_latex(self) -> PrintAST:
+        from src.mod.pipeline.printer.ast_latex import lower_to_latex, rewrite
 
         quantifier_body = ast_.QuantifierBody(
             [
@@ -47,24 +57,25 @@ class QuantifierLoweringRewriteRule(RewriteRule):
             ],
             ast_.Identifier("x"),
         )
-        vars_in = [
-            ast_.TypedName(
-                ast_.Identifier("x"),
-                ast_.Type_(ast_.Identifier("T1")),
-            ),
-            ast_.TypedName(
-                ast_.Identifier("S"),
-                ast_.Type_(
-                    ast_.Identifier("set"),
-                    [
-                        ast_.Identifier("T1"),
-                    ],
+        vars_in = Vars(
+            [
+                ast_.TypedName(
+                    ast_.Identifier("x"),
+                    ast_.Type_(ast_.Identifier("T1")),
                 ),
-            ),
-        ]
-        vars_in_str = "".join(list(map(lambda ast: simlni(ast_to_latex_source(ast), 0), vars_in)))
+                ast_.TypedName(
+                    ast_.Identifier("S"),
+                    ast_.Type_(
+                        ast_.Identifier("set"),
+                        [
+                            ast_.Identifier("T1"),
+                        ],
+                    ),
+                ),
+            ]
+        )
 
-        ret = ""
+        rendered_rewrites = []
         for op in self.quantification_op_lookup.keys():
             lh_ast = ast_.Quantifier3(
                 quantifier_body,
@@ -74,12 +85,14 @@ class QuantifierLoweringRewriteRule(RewriteRule):
                 ast_.Identifier(self.quantification_op_lookup[op]),
                 [quantifier_body],
             )
-            ret += rewrite(
-                f"{self.name()}_{self.quantification_op_lookup[op]}",
-                simlni(ast_to_latex_source(lh_ast), 0),
-                simlni(ast_to_latex_source(rh_ast), 0),
-                vars_in_str,
-                "",
-                "",
+            rendered_rewrites.append(
+                rewrite(
+                    Text(f"{self.name()}_{self.quantification_op_lookup[op]}"),
+                    lower_to_latex(lh_ast),
+                    lower_to_latex(rh_ast),
+                    lower_to_latex(vars_in),
+                    Text(""),
+                    Text(""),
+                )
             )
-        return ret
+        return Block(rendered_rewrites)

@@ -14,11 +14,16 @@ from src.mod.pipeline.printer.ast_ import (
     _ast_to_source,
 )
 from src.mod.pipeline.printer.ast_latex import (
-    ast_to_latex_source,
-    lower,
-    simlni,
-    simlnistart,
+    lower_to_latex,
     rewrite,
+)
+from src.mod.data.print import (
+    PrintAST,
+    Text,
+    Indent,
+    Concat,
+    Line,
+    Block,
 )
 
 
@@ -62,16 +67,16 @@ def _section(body: str) -> str:
     return f"{{%\n{body}%\n}}" if body else "{}"
 
 
-@lower.register
-def _(ast: SimrwRuleAST, indent: int) -> str:
-    lh = lower(ast.rewrite.left, indent)
-    rh = lower(ast.rewrite.right, indent)
-    vars_in = "".join(lower(ast.vars_in, indent))
-    vars_out = "".join(lower(ast.vars_out, indent))
-    guards = "".join(lower(ast.guards, indent))
+@lower_to_latex.register
+def _(ast: SimrwRuleAST, indent: int) -> PrintAST:
+    lh = lower_to_latex(ast.rewrite.left)
+    rh = lower_to_latex(ast.rewrite.right)
+    vars_in = lower_to_latex(ast.vars_in)
+    vars_out = lower_to_latex(ast.vars_out)
+    guards = lower_to_latex(ast.guards)
 
     return rewrite(
-        ast.name,
+        Text(ast.name),
         lh,
         rh,
         vars_in,
@@ -80,14 +85,14 @@ def _(ast: SimrwRuleAST, indent: int) -> str:
     )
 
 
-@lower.register
-def _(ast: Vars, indent: int) -> str:
-    return lower(ast_.Statements([*ast.items]), indent)
+@lower_to_latex.register
+def _(ast: Vars, indent: int) -> PrintAST:
+    return lower_to_latex(ast_.Statements([*ast.items]))
 
 
-@lower.register
-def _(ast: Guards, indent: int) -> str:
-    return lower(ast_.Statements(ast.items), indent)
+@lower_to_latex.register
+def _(ast: Guards, indent: int) -> PrintAST:
+    return lower_to_latex(ast_.Statements(ast.items))
 
 
 def simrw_to_source(rewrite_rule: SimrwRule) -> str:

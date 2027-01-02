@@ -1,4 +1,4 @@
-from src.mod.data.helpers.dataclass import (
+from src.mod.data.helpers import (
     dataclass_traverse,
     dataclass_children,
     is_dataclass_leaf,

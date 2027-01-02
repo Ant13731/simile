@@ -15,7 +15,7 @@ from src.mod.pipeline.optimizer.v2 import (
 
 from src.mod.pipeline.scanner import scan
 from src.mod.pipeline.parser import parse, parse_simrw
-from src.mod.pipeline.printer import ast_to_source, simrw_to_source, ast_to_latex_source
+from src.mod.pipeline.printer import ast_to_source, simrw_to_source, lower_to_latex, PrintASTRenderer, LatexPrintASTRenderer
 from src.mod.pipeline.analysis import SemanticAnalysis, semantic_analysis, base_symbol_table
 from src.mod.pipeline.optimizer.v2 import lower_for_raw_python, optimize
 from src.mod.pipeline.codegen import lower_to_raw_python
@@ -121,7 +121,7 @@ def main_simile(source: str, args: argparse.Namespace) -> str:
             return ast_to_source(ast)
         case "latex":
             try:
-                return ast_to_latex_source(ast)
+                return LatexPrintASTRenderer.render(lower_to_latex(ast))
             except Exception as e:
                 return f"\\errmessage{{Simile generation failed for source {source}}}"
         case _:
@@ -148,7 +148,7 @@ def main_simrw(source: str, args: argparse.Namespace) -> str:
             return "\n".join(list(map(ast_to_source, asts)))
         case "latex":
             try:
-                return "\n\n".join(list(map(ast_to_latex_source, asts)))
+                return "".join((LatexPrintASTRenderer.render(lower_to_latex(ast)) for ast in asts))
             except Exception as e:
                 return f"\\errmessage{{Simile generation failed for simrw source {source}}}"
         case _:
@@ -156,7 +156,7 @@ def main_simrw(source: str, args: argparse.Namespace) -> str:
 
 
 def main_rewrite_phases(phase: RewritePhase, args: argparse.Namespace) -> str:
-    return "".join(list(map(lambda rule: rule.to_latex(), phase.rules())))
+    return "".join(list(map(lambda rule: LatexPrintASTRenderer.render(rule.to_latex()), phase.rules())))
 
 
 if __name__ == "__main__":

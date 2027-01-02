@@ -6,6 +6,7 @@ from src.mod.data import ast_
 from src.mod.data.simrw.rewrite_rule import RewriteRule, RewriteRuleError
 
 from src.mod.pipeline.analysis.type_synthesizer import TypeSynthesizer
+from src.mod.data.print import PrintAST, Text
 
 
 class NestedStatementCollapseRule(RewriteRule):
@@ -27,8 +28,8 @@ class NestedStatementCollapseRule(RewriteRule):
             return ast_.Statements(statement_items)
         return None
 
-    def to_latex(self) -> str:
-        from src.mod.pipeline.printer.ast_latex import ast_to_latex_source, simlni, rewrite
+    def to_latex(self) -> PrintAST:
+        from src.mod.pipeline.printer.ast_latex import lower_to_latex, rewrite
 
         lh_ast = ast_.Call(
             ast_.Identifier("ast_.Statements"),
@@ -45,10 +46,10 @@ class NestedStatementCollapseRule(RewriteRule):
         )
 
         return rewrite(
-            self.name(),
-            simlni(ast_to_latex_source(lh_ast), 0),
-            simlni(ast_to_latex_source(rh_ast), 0),
-            "",
-            "",
-            "",
+            Text(self.name()),
+            lower_to_latex(lh_ast),
+            lower_to_latex(rh_ast),
+            Text(""),
+            Text(""),
+            Text(""),
         )

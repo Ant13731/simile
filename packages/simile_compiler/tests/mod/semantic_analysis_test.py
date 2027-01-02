@@ -10,7 +10,7 @@ from src.mod.pipeline.analysis import SemanticAnalysis, semantic_analysis, make_
 from src.mod.data.standard_library import STANDARD_LIBRARY_FILES
 from src.mod.pipeline.printer import ast_to_source
 
-from tests.mod.ast_to_source_test import round_trip_parse
+from tests.mod.printer_test import round_trip_parse
 from tests.mod.examples import EXAMPLES_FILES
 
 
