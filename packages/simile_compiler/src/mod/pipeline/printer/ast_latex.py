@@ -8,7 +8,6 @@ from src.mod.pipeline.printer.type_ import type_to_source
 from src.mod.pipeline.printer.ast_ import _ast_to_source
 from src.mod.pipeline.printer.precedence import Hierarchy
 from src.mod.pipeline.printer.error import SimilePrinterError
-from src.mod.pipeline.printer.block import BlockPrinter, BlockInside
 from src.mod.data.print.ast_ import (
     PrintAST,
     Text,
